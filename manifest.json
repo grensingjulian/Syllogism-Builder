@@ -1,0 +1,9 @@
+{
+  "id": "syllogism-builder",
+  "name": "Syllogism Builder",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.7",
+  "description": "Work through chains of argument: premises and syllogisms as linked notes, shown as cards.",
+  "author": "Julian Grensing",
+  "isDesktopOnly": false
+}
