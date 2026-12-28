@@ -1,1 +1,74 @@
-export const DE: Record<string, string> = {};
+// German interface. The keys are the English texts in the code; test/i18n.test.ts finds the ones that are missing.
+export const DE: Record<string, string> = {
+  // Fixed values
+  'unrated': 'nicht bewertet', 'doubtful': 'zweifelhaft', 'possible': 'möglich', 'probable': 'wahrscheinlich', 'strong': 'stark', 'certain': 'gewiss',
+  'explicit Scripture': 'ausdrücklich in der Schrift', 'necessary inference': 'notwendige Folgerung', 'language and history': 'Sprache und Geschichte', 'first principle': 'erster Grundsatz', 'opinion': 'Meinung',
+  'unchecked': 'ungeprüft', 'valid': 'gültig', 'disputed': 'umstritten',
+  'open': 'offen', 'answered': 'beantwortet', 'conceded': 'zugestanden',
+  'Major': 'Obersatz', 'Minor': 'Untersatz', 'Premise': 'Prämisse', 'Conclusion': 'Schlusssatz', 'Contradicts': 'Widerspricht',
+  // Commands, settings and messages
+  'Open': 'Öffnen', 'New syllogism': 'Neuer Syllogismus', 'Insert syllogism card': 'Syllogismus-Karte einfügen',
+  'Something went wrong: {0}': 'Etwas ist schiefgegangen: {0}',
+  'This note is not a syllogism in the folder “{0}”.': 'Diese Notiz ist kein Syllogismus im Ordner „{0}“.',
+  'No syllogism with the ID “{0}”.': 'Kein Syllogismus mit der ID „{0}“.',
+  'Which syllogism?': 'Welcher Syllogismus?',
+  'Folder': 'Ordner',
+  'Premises, syllogisms and their history are kept here. Existing notes are not moved: move the folder in the file list, then change the name here.':
+    'Hier liegen Prämissen, Syllogismen und ihr Verlauf. Vorhandene Notizen werden nicht verschoben: Verschiebe den Ordner in der Dateiliste und ändere dann hier den Namen.',
+  'Reading notes …': 'Notizen werden gelesen …',
+  'Version {0} was already saved with a different text. Nothing was overwritten. See loose ends.': 'Version {0} war schon mit einem anderen Text gespeichert. Nichts wurde überschrieben. Siehe „Offene Punkte“.',
+  'Version {0}: {1}': 'Version {0}: {1}',
+  'The note has been changed again in the meantime.': 'Die Notiz wurde inzwischen noch einmal geändert.',
+  // Card
+  'changed since': 'seitdem geändert', 'No premises yet': 'Noch keine Prämissen', 'Therefore': 'Also', 'No conclusion yet': 'Noch kein Schlusssatz', 'No conclusion': 'Kein Schlusssatz',
+  'Support': 'Tragkraft', 'unknown': 'unbekannt', 'inference {0}': 'Folgerung {0}', 'Inference {0}¦foot': 'Folgerung {0}', 'Inference': 'Folgerung',
+  'Circle: back to step {0}': 'Kreis: zurück zu Schritt {0}', 'Its proof': 'Beweis dafür', 'needs review below': 'weiter unten zu prüfen', 'needs review': 'zu prüfen',
+  'Version {0}': 'Version {0}', 'Open card': 'Karte öffnen', 'best of {0} proofs': 'bester von {0} Beweisen',
+  'Your rating is higher than the support.': 'Deine Bewertung ist höher als die Tragkraft.',
+  'Distinguishes the inference': 'Unterscheidet bei der Folgerung', 'Denies the inference': 'Bestreitet die Folgerung',
+  'Distinguishes the major premise': 'Unterscheidet beim Obersatz', 'Denies the major premise': 'Bestreitet den Obersatz',
+  'Distinguishes the minor premise': 'Unterscheidet beim Untersatz', 'Denies the minor premise': 'Bestreitet den Untersatz',
+  'Distinguishes the premise': 'Unterscheidet bei der Prämisse', 'Denies the premise': 'Bestreitet die Prämisse',
+  'Premises': 'Prämissen', 'proof type not set': 'Beweisart nicht angegeben', 'Objections': 'Einwände', 'Notes': 'Notizen',
+  // Chain
+  'Chain': 'Kette', 'Choose a premise to see what proves it and where it is used.': 'Wähle eine Prämisse, um zu sehen, was sie beweist und wo sie gebraucht wird.',
+  'Choose a premise': 'Prämisse wählen', 'Premise: {0}. Choose another': 'Prämisse: {0}. Andere wählen', 'Which premise?': 'Welche Prämisse?',
+  'Filter': 'Filter', 'Full proof': 'Ganzer Beweis', 'All with it': 'Alle damit', 'Display': 'Darstellung', 'Cards': 'Karten', 'Outline': 'Gliederung',
+  'Export as note': 'Als Notiz exportieren', 'Exported: {0}': 'Exportiert: {0}',
+  '1 syllogism needs review': '1 Syllogismus ist zu prüfen', '{0} syllogisms need review': '{0} Syllogismen sind zu prüfen',
+  'This premise has no proof yet.': 'Diese Prämisse hat noch keinen Beweis.', 'No syllogism uses this premise yet.': 'Noch kein Syllogismus verwendet diese Prämisse.', 'Add a proof': 'Beweis hinzufügen',
+  'Step {0} of {1}': 'Schritt {0} von {1}', 'Syllogism {0} of {1}': 'Syllogismus {0} von {1}', 'Proof {0} of {1}': 'Beweis {0} von {1}', 'Previous proof': 'Voriger Beweis', 'Next proof': 'Nächster Beweis',
+  'Proves the thesis': 'Beweist die These', 'Proves the major premise of step {0}': 'Beweist den Obersatz von Schritt {0}', 'Proves the minor premise of step {0}': 'Beweist den Untersatz von Schritt {0}', 'Proves a premise of step {0}': 'Beweist eine Prämisse von Schritt {0}',
+  'Proves this premise': 'Beweist diese Prämisse', 'Uses this premise': 'Verwendet diese Prämisse', 'Previous': 'Zurück', 'Next': 'Weiter',
+  'Circle: already used above': 'Kreis: kommt weiter oben schon vor', 'Proof shown elsewhere in this outline': 'Beweis steht schon an anderer Stelle', 'Proof': 'Beweis',
+  // Premise page and dialogs
+  'Show chain': 'Kette zeigen', 'Open note': 'Notiz öffnen', 'Edit': 'Bearbeiten', 'History': 'Verlauf', 'Certainty': 'Gewissheit', 'Proof type': 'Beweisart', 'not set': 'nicht angegeben', 'Terms': 'Begriffe', 'Sources': 'Quellen',
+  'First principle, not proven further.': 'Erster Grundsatz, wird nicht weiter bewiesen.', 'No source given.': 'Keine Quelle angegeben.',
+  'Proven by': 'Bewiesen durch', 'Add another proof': 'Weiteren Beweis hinzufügen', 'No proof yet.': 'Noch kein Beweis.', 'Used in': 'Verwendet in', 'Review': 'Prüfen',
+  'Edit premise': 'Prämisse bearbeiten', 'New premise': 'Neue Prämisse', 'Statement': 'Aussage', 'One statement that is true or false': 'Eine Aussage, die wahr oder falsch ist', 'Similar premises': 'Ähnliche Prämissen',
+  'One per line: term: definition': 'Je Zeile einer: Begriff: Definition', 'One per line': 'Eine je Zeile', 'Save': 'Speichern', 'Cancel': 'Abbrechen',
+  'This version was not saved.': 'Diese Version wurde nicht gespeichert.', 'This note no longer exists.': 'Diese Notiz gibt es nicht mehr.',
+  'Does the argument still hold?': 'Trägt das Argument noch?', 'Old: version {0}': 'Alt: Version {0}', 'New: version {0}': 'Neu: Version {0}', 'Still holds': 'Trägt noch', 'Open syllogism': 'Syllogismus öffnen',
+  'Now (version {0})': 'Jetzt (Version {0})', 'Version {0}, second copy': 'Version {0}, zweite Fassung',
+  'Nothing saved yet. The first version is saved as soon as you change this note here.': 'Noch nichts gespeichert. Die erste Version wird gespeichert, sobald du die Notiz hier änderst.',
+  'Restore version {0}': 'Version {0} wiederherstellen', 'Compare': 'Vergleiche', 'with': 'mit', 'These notes no longer exist: {0}': 'Diese Notizen gibt es nicht mehr: {0}',
+  'Two texts for one version': 'Zwei Texte für eine Version', 'Changed outside this device': 'Außerhalb dieses Geräts geändert', 'Saved as version {0}': 'Gespeichert als Version {0}', 'Second copy': 'Zweite Fassung',
+  'Remove the copy': 'Zweite Fassung entfernen', 'Keep both': 'Beide behalten', 'In the note now': 'Jetzt in der Notiz', 'Save as new version': 'Als neue Version speichern', 'Only a typo': 'Nur ein Tippfehler',
+  'Broken link': 'Kaputter Link', 'This premise now has another name:': 'Diese Prämisse heißt jetzt anders:', 'No premise with this name was found, and the history does not know which one it was.': 'Es gibt keine Prämisse mit diesem Namen, und im Verlauf steht nicht, welche es war.', 'Repair link': 'Link reparieren',
+  'Which note gets a new ID?': 'Welche Notiz bekommt eine neue ID?', 'These notes share the ID {0}, probably because a file was copied. The other one keeps the ID and its history.': 'Diese Notizen haben dieselbe ID {0}, wahrscheinlich weil eine Datei kopiert wurde. Die andere behält die ID und ihren Verlauf.', 'New ID for this one': 'Neue ID für diese',
+  // Editor
+  'Edit syllogism': 'Syllogismus bearbeiten', 'Preview': 'Vorschau', 'Choose another': 'Andere wählen', 'Remove': 'Entfernen', 'Search or write a new statement': 'Suchen oder neue Aussage schreiben',
+  'This premise already exists and will be used:': 'Diese Prämisse gibt es schon und wird verwendet:', 'Is it one of these?': 'Ist es eine von diesen?', 'Otherwise it becomes a new premise.': 'Sonst wird es eine neue Prämisse.', 'This becomes a new premise.': 'Das wird eine neue Prämisse.',
+  'Add premise': 'Prämisse hinzufügen', 'Why the conclusion follows (optional)': 'Warum der Schluss folgt (freiwillig)', 'Discard': 'Verwerfen',
+  // Lists
+  'Sections': 'Bereiche', 'Syllogisms': 'Syllogismen', 'Loose ends': 'Offene Punkte', '‹ Back': '‹ Zurück', '{0} of {1}': '{0} von {1}', 'Nothing found.': 'Nichts gefunden.', 'Show more': 'Mehr zeigen', 'Search premises': 'Prämissen suchen', 'Search syllogisms': 'Syllogismen suchen',
+  'Every statement you argue with is a premise. Conclusions belong here too, because they carry the next argument.': 'Jede Aussage, mit der du argumentierst, ist eine Prämisse. Auch Schlusssätze gehören hierher, denn sie tragen das nächste Argument.',
+  'Start with one argument: two premises and what follows from them.': 'Beginne mit einem Argument: zwei Prämissen und was aus ihnen folgt.',
+  // Loose ends
+  'Needs review': 'Zu prüfen', 'Open objections': 'Offene Einwände', 'Circles': 'Kreise', 'Contradictions between likely premises': 'Widersprüche zwischen wahrscheinlichen Prämissen', 'Rated higher than the support': 'Höher bewertet als die Tragkraft',
+  'Inference unchecked or disputed': 'Folgerung ungeprüft oder umstritten', 'Possibly different meanings of a term': 'Begriff vielleicht verschieden gebraucht', 'Neither source nor proof': 'Weder Quelle noch Beweis', 'Explicit Scripture without a source': 'Ausdrücklich in der Schrift, aber ohne Stelle', 'Not rated yet': 'Noch nicht bewertet',
+  'Incomplete syllogisms': 'Unvollständige Syllogismen', 'Broken links': 'Kaputte Links', 'Same ID twice': 'Dieselbe ID zweimal', 'Notes without an ID': 'Notizen ohne ID', 'Version conflicts': 'Versionskonflikte', 'No loose ends.': 'Keine offenen Punkte.',
+  '{0}: version {1}, now {2}': '{0}: Version {1}, jetzt {2}', 'fewer than two premises': 'weniger als zwei Prämissen', 'no conclusion': 'kein Schlusssatz', 'Rated {0}, support only {1}': 'Bewertet als {0}, Tragkraft nur {1}', 'contradicts: {0}': 'widerspricht: {0}', 'rests on: {0}': 'beruht auf: {0}', 'Tap to assign one': 'Antippen, um eine zu vergeben',
+  // Export
+  'Distinguishes': 'Unterscheidet', 'Denies': 'Bestreitet', 'Objection': 'Einwand', 'Reply': 'Antwort', 'Term': 'Begriff', 'Circle: leads back to {0}': 'Kreis: führt zurück zu {0}', 'proven in {0}, see there': 'bewiesen in {0}, siehe dort', 'proven in {0}': 'bewiesen in {0}', 'note not found': 'Notiz nicht gefunden',
+};
