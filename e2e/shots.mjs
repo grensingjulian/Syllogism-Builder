@@ -9,7 +9,7 @@ const works = 'p-7f3k2a', thesis = 'p-8c3q6z';
 try {
   for (const [name, place] of Object.entries({
     '1-syllogisms': { page: 'syllogisms' }, '2-premises': { page: 'premises' }, '3-premise': { page: 'premise', id: works }, '4-syllogism': { page: 'syllogism', id: 's-3m8q1z' },
-    '5-chain': { page: 'chain', id: thesis, filter: 'proof' }, '6-outline': { page: 'chain', id: thesis, filter: 'proof', mode: 'outline' }, '7-loose': { page: 'loose' }, '8-edit': { page: 'edit', id: 's-3m8q1z' },
+    '5-chain': { page: 'chain', id: thesis, filter: 'proof', mode: 'strip' }, '11-diagram': { page: 'chain', id: thesis, filter: 'proof' }, '12-circle': { page: 'chain', id: 'p-test01', filter: 'proof' }, '6-outline': { page: 'chain', id: thesis, filter: 'proof', mode: 'outline' }, '7-loose': { page: 'loose' }, '8-edit': { page: 'edit', id: 's-3m8q1z' },
   })) { await a.go(place); await shot(name); }
   await a.go({ page: 'syllogism', id: 's-test03' });
   await a.page.locator('.syl-main').first().click(); await a.page.waitForTimeout(500); await shot('9-review');

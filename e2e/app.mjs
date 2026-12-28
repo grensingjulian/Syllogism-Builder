@@ -41,11 +41,19 @@ export async function start({ phone = false, language = 'en', dark = false, port
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForTimeout(700);
   };
+  /** Two fingers around the middle of the page, from one distance to another */
+  const pinch = async (from, to, y) => {
+    const at = (d) => [{ x: width / 2 - d, y, id: 0 }, { x: width / 2 + d, y, id: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from + (to - from) * i / 10) }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+  };
   const stop = async () => {
     await browser.close().catch(() => {});
     try { process.kill(-app.pid); } catch { /* already gone */ }
     await new Promise((r) => setTimeout(r, 500));
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   };
-  return { page, vault, errors, go, swipe, loaded, stop };
+  return { page, vault, errors, go, swipe, pinch, loaded, stop };
 }

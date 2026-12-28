@@ -109,14 +109,14 @@
 
 /* ---------- Chain ---------- */
 .syl-page-chain { display: flex; flex-direction: column; padding-top: 6px; }
-.syl-page-chain:has(.syl-strip) { padding: 6px 0 0; overflow: hidden; }
+.syl-page-chain:has(.syl-strip, .syl-diagram) { padding: 6px 0 0; overflow: hidden; }
 .syl-chain-head { flex: none; }
-.syl-page-chain:has(.syl-strip) .syl-chain-head { padding: 0 var(--syl-side); }
+.syl-page-chain:has(.syl-strip, .syl-diagram) .syl-chain-head { padding: 0 var(--syl-side); }
 .syl-chain-thesis { display: flex; align-items: center; border-bottom: 1px solid var(--syl-line); }
 .syl .syl-chain-thesis > .syl-row { flex: 1; min-width: 0; padding: 8px 0; min-height: 44px; border: 0; }
 .syl-chain-head .syl-clamp { -webkit-line-clamp: 1; }
 .syl-chain-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
-.syl-switch { display: flex; gap: 16px; }
+.syl-switch { display: flex; gap: clamp(11px, 3.6cqw, 16px); }
 .syl .syl-switch button { color: var(--text-muted); font-size: 14px; }
 .syl .syl-switch button[aria-pressed='true'] { color: var(--text-normal); font-weight: 700; text-decoration: underline; text-decoration-color: var(--syl-red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .syl .syl-warning { font-size: 14px; }
@@ -131,7 +131,29 @@
 .syl-strip.is-proof .syl-slide + .syl-slide .syl-slide-top { justify-content: flex-start; }
 .syl-strip.is-proof .syl-slide + .syl-slide .syl-proofs { margin-left: auto; }
 .syl-position { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; border-top: 1px solid var(--syl-line); font-size: 14px; font-variant-numeric: tabular-nums; }
-.is-phone .syl-page-chain:has(.syl-strip) { padding-bottom: var(--view-bottom-spacing, var(--navbar-height, 52px)); }
+.is-phone .syl-page-chain:has(.syl-strip, .syl-diagram) { padding-bottom: var(--view-bottom-spacing, var(--navbar-height, 52px)); }
+
+/* Diagram: the only place with boxes, because here lines already mean something. */
+.syl-diagram { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; border-top: 1px solid var(--syl-line); cursor: grab; }
+.syl-diagram:active { cursor: grabbing; }
+.syl-space { position: relative; overflow: hidden; }
+.syl-canvas { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.syl-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.syl-lines path { fill: none; stroke: var(--text-faint); stroke-width: 1px; }
+.syl-lines path.is-review { stroke: var(--syl-red); }
+.syl .syl-canvas > :is(.syl-box, .syl-joint) { position: absolute; height: auto; margin: 0; box-shadow: none; white-space: normal; }
+.syl .syl-canvas > .syl-box { display: block; width: 232px; min-height: 44px; padding: 10px 12px 11px; border: 1px solid var(--text-faint); border-radius: 2px; background: var(--background-primary); text-align: left; }
+.syl .syl-canvas.is-narrow > .syl-box { width: 170px; padding: 8px 10px 9px; }
+.syl .syl-canvas > .syl-box.is-thesis { width: 300px; border: 1px solid var(--text-normal); border-top: 3px solid var(--syl-red); }
+.syl .syl-canvas > .syl-box.is-stop { border-style: dashed; }
+.syl-box .syl-row-title { font-size: 16px; line-height: 1.35; }
+.is-narrow > .syl-box:not(.is-thesis) .syl-row-title { font-size: 15px; }
+.is-narrow > .syl-box:not(.is-thesis) .syl-bar i { width: 8px; }
+.syl-box.is-thesis .syl-row-title { font-size: 18px; }
+.syl-box .syl-meta { margin-top: 6px; font-size: 12px; }
+.syl .syl-canvas > .syl-joint { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: max-content; min-width: 44px; min-height: 44px; max-width: 150px; padding: 8px 8px 4px; background: none; font-size: 12px; line-height: 1.35; text-align: center; color: var(--text-muted); }
+.syl-sign { color: var(--syl-red); font: 26px/1 var(--syl-serif); }
+.syl-zoom { min-width: 48px; text-align: center; }
 
 .syl-outline { margin-top: 8px; }
 .syl-outline > .syl-node { border-top: 0; }

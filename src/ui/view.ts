@@ -5,6 +5,7 @@ import type { PremiseNode, SyllogismNode } from '../core/graph.ts';
 import { locale, t } from '../i18n.ts';
 import type SyllogismBuilder from '../main.ts';
 import { chainPage, type Strip } from './chain.ts';
+import type { Look } from './diagram.ts';
 import { editorPage, type Draft } from './editor.ts';
 import { premisesPage, syllogismsPage } from './lists.ts';
 import { loosePage } from './loose.ts';
@@ -18,7 +19,7 @@ export type Place =
   | { page: 'premise' | 'syllogism'; id: string }
   /** id '': a new syllogism, for this conclusion if given */
   | { page: 'edit'; id: string; conclusion?: string }
-  | { page: 'chain'; id?: string; filter?: 'all' | 'proof'; mode?: 'strip' | 'outline'; choices?: Choice[]; step?: number };
+  | { page: 'chain'; id?: string; filter?: 'all' | 'proof'; mode?: 'diagram' | 'strip' | 'outline'; choices?: Choice[]; step?: number };
 
 let copied: ReadonlySet<string> = new Set();
 /** The ID, or the path when the ID is missing or not unique. */
@@ -33,6 +34,7 @@ export class SyllogismView extends ItemView {
   /** Everything Obsidian renders for the current page. Replaced with every redraw. */
   parts = new Component();
   strip: Strip | null = null;
+  look: Look | null = null;
   private trail: Place[] = [];
   private scroll = new Map<string, number>();
   private drawn = '';

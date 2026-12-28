@@ -178,7 +178,7 @@ const groups = {
     const { page } = a, where = () => page.locator('.syl-position span').innerText();
     writeFileSync(join(a.vault, `${B}/Syllogisms/Second proof.md`), readFileSync(join(a.vault, `${B}/Syllogisms/TEST circle 1.md`), 'utf8').replace('s-test01', 's-second').replace(/## Conclusion\n.*/, '## Conclusion\n- [[Justification is received by faith alone]] (v1)'));
     await wait(600);
-    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof' });
+    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof', mode: 'strip' });
     assert.equal(await where(), 'Step 1 of 2');
     // The other proven premise: the path to the right changes, and tapping leads there
     await page.locator('.syl-slide').first().getByRole('button', { name: /Its proof/ }).nth(1).click(); await wait(700);
@@ -194,7 +194,7 @@ const groups = {
     await page.locator('.syl-slide').first().getByRole('button', { name: /Its proof/ }).click(); await wait(700);
     assert.equal(await where(), 'Step 2 of 2');
     // A circle ends the path and leads back
-    await a.go({ page: 'chain', id: 'p-test01', filter: 'proof' });
+    await a.go({ page: 'chain', id: 'p-test01', filter: 'proof', mode: 'strip' });
     await page.locator('.syl-slide').first().getByRole('button', { name: /Its proof/ }).nth(1).click(); await wait(700);
     await page.getByRole('button', { name: /Circle: back to step 1/ }).click(); await wait(600);
     assert.match(await where(), /Step 1/);
@@ -206,7 +206,7 @@ const groups = {
     await page.evaluate(() => window.app.commands.executeCommandById('app:go-back')); await wait(400);
     assert.ok(await page.locator('.syl-outline').count());
     // Export
-    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof' });
+    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof', mode: 'strip' });
     await page.getByLabel('Export as note').click(); await wait(800);
     const out = readdirSync(join(a.vault, B)).find((f) => f.startsWith('Proof - '));
     assert.match(readFileSync(join(a.vault, B, out), 'utf8'), /^# Justification is received by faith alone\.\n/);
@@ -216,6 +216,38 @@ const groups = {
     await page.evaluate(() => { const e = window.app.workspace.activeEditor.editor; e.setCursor(e.lastLine(), 0); window.app.commands.executeCommandById('syllogism-builder:insert-card'); }); await wait(300);
     await page.keyboard.type('received through faith'); await page.keyboard.press('Enter'); await wait(300);
     assert.match(await page.evaluate(() => window.app.workspace.activeEditor.editor.getValue()), /```syllogism\ns-[^\n]+\n```\s*$/);
+  },
+  async diagram(a) {
+    const { page } = a, zoom = () => page.locator('.syl-zoom').innerText();
+    // Nothing may cover anything else, at any place
+    const tidy = async () => assert.deepEqual(await page.evaluate(() => {
+      const r = [...document.querySelectorAll('.syl-canvas > button')].map((e) => ({ n: e.textContent, ...e.getBoundingClientRect().toJSON() })), bad = [];
+      for (const [i, x] of r.entries()) for (const y of r.slice(i + 1)) if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) bad.push(`${x.n} / ${y.n}`);
+      return bad;
+    }), []);
+    await a.go({ page: 'premise', id: 'p-8c3q6z' });
+    await page.getByRole('button', { name: 'Show chain' }).click(); await wait(500);
+    assert.equal(await page.locator('.syl-box').count(), 5); assert.equal(await page.locator('.syl-joint').count(), 2);
+    assert.equal(await page.locator('.syl-lines path').count(), 6);
+    await tidy();
+    const first = parseInt(await zoom());
+    await page.getByLabel('Zoom in').click(); await page.getByLabel('Zoom in').click();
+    const now = await zoom(); assert.ok(parseInt(now) > first * 1.5, `${first} -> ${now}`);
+    const box = await page.locator('.syl-diagram').boundingBox();
+    await page.mouse.move(box.x + 30, box.y + 200); await page.mouse.down(); await page.mouse.move(box.x + 20, box.y + 100, { steps: 5 }); await page.mouse.up();
+    const top = await page.locator('.syl-diagram').evaluate((e) => e.scrollTop); assert.ok(top > 50, `dragged (${top})`);
+    // The card, and back to the same place
+    await page.locator('.syl-joint').last().click(); await wait(400);
+    assert.match(await page.locator('.syl-page-syllogism').innerText(), /apart from all works/);
+    await page.getByRole('button', { name: '‹ Back' }).click(); await wait(500);
+    assert.equal(await zoom(), now); assert.ok(Math.abs(await page.locator('.syl-diagram').evaluate((e) => e.scrollTop) - top) < 60);
+    await page.getByLabel('Show everything').click(); await wait(200);
+    assert.ok(await page.locator('.syl-diagram').evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1), 'everything fits');
+    // A circle ends, says so, and leads back up
+    await a.go({ page: 'chain', id: 'p-test01', filter: 'proof' }); await tidy();
+    assert.equal(await page.locator('.syl-box', { hasText: 'Circle: already used above' }).count(), 1);
+    await page.locator('.syl-box', { hasText: 'Circle: already used above' }).click(); await wait(500);
+    assert.ok(await page.evaluate(() => document.activeElement.classList.contains('is-thesis')));
   },
   async life(a) {
     const t = tools(a), { page } = a, id = 'syllogism-builder';
@@ -252,7 +284,7 @@ const groups = {
   async phone(a) {
     const { page } = a, where = () => page.locator('.syl-position span').innerText();
     const panels = () => page.evaluate(() => [window.app.workspace.leftSplit.collapsed, window.app.workspace.rightSplit.collapsed]);
-    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof' });
+    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof', mode: 'strip' });
     const box = await page.locator('.syl-strip').boundingBox(), y = box.y + box.height / 2;
     await a.swipe(60, 340, y); assert.deepEqual(await panels(), [true, true], 'swipe back at the first card');
     await a.swipe(5, 300, y); assert.deepEqual(await panels(), [true, true], 'from the edge');
@@ -264,10 +296,17 @@ const groups = {
     await page.getByLabel('Previous', { exact: true }).click(); await wait(600);
     const second = await page.evaluate(() => document.querySelectorAll('.syl-slide')[1].getBoundingClientRect().left);
     assert.ok(second < gap.width - 5, `the edge of the next card is visible (${second})`);
+    // The diagram: one finger moves it, two enlarge it, the side panels stay closed
+    await a.go({ page: 'chain', id: 'p-8c3q6z', filter: 'proof' });
+    const stage = await page.locator('.syl-diagram').boundingBox(), sy = stage.y + stage.height / 2, size = async () => parseInt(await page.locator('.syl-zoom').innerText());
+    for (const [x, to] of [[5, 300], [60, 340], [330, 40], [330, 40], [330, 40]]) await a.swipe(x, to, sy);
+    assert.deepEqual(await panels(), [true, true], 'swiping in the diagram');
+    const before = await size(); await a.pinch(60, 150, sy); assert.ok(await size() > before * 1.5, `pinched ${before} -> ${await size()}`);
+    await a.pinch(150, 40, sy); assert.deepEqual(await panels(), [true, true], 'pinching');
     // Everything that can be tapped is large enough
     for (const place of [{ page: 'syllogisms' }, { page: 'premise', id: 'p-7f3k2a' }, { page: 'chain', id: 'p-8c3q6z' }, { page: 'edit', id: '' }, { page: 'loose' }]) {
       await a.go(place);
-      const small = await page.evaluate(() => [...document.querySelectorAll('.syl-view :is(button, select, textarea, input, summary)')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5; }).map((e) => `${e.className} ${e.textContent.slice(0, 30)} ${e.getBoundingClientRect().height}`));
+      const small = await page.evaluate(() => [...document.querySelectorAll('.syl-view :is(button, select, textarea, input, summary)')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (e.closest('.syl-canvas') ? e.offsetHeight : r.height) < 43.5; }).map((e) => `${e.className} ${e.textContent.slice(0, 30)} ${e.getBoundingClientRect().height}`));
       assert.deepEqual(small, [], place.page);
       const wide = await page.evaluate(() => { const p = document.querySelector('.syl-page'); return p.scrollWidth - p.clientWidth; });
       assert.ok(wide <= 0, `${place.page} is ${wide}px too wide`);

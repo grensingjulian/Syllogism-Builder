@@ -3,6 +3,7 @@ import type { PremiseNode, SyllogismNode } from '../core/graph.ts';
 import { t } from '../i18n.ts';
 import { roleName } from '../labels.ts';
 import { cardDetails, syllogismCard } from './card.ts';
+import { drawing } from './diagram.ts';
 import { exportNote, PickPremise, ReviewDialog } from './dialogs.ts';
 import { bar, button, iconButton, quiet } from './parts.ts';
 import { cardActions } from './pages.ts';
@@ -19,7 +20,7 @@ export function chainPage(el: HTMLElement, view: SyllogismView, place: Chain): v
     button(box, t('Choose a premise'), pick, 'main');
     return;
   }
-  const filter = place.filter ?? 'proof', mode = filter === 'proof' ? place.mode ?? 'strip' : 'strip';
+  const filter = place.filter ?? 'proof', mode = filter === 'proof' ? place.mode ?? 'diagram' : 'strip';
   const head = el.createDiv({ cls: 'syl-chain-head' }), top = head.createDiv({ cls: 'syl-chain-thesis' }), title = button(top, '', pick, 'row');
   title.setAttribute('aria-label', t('Premise: {0}. Choose another', p.statement));
   title.createDiv({ cls: 'syl-row-title syl-clamp', text: p.statement });
@@ -30,12 +31,13 @@ export function chainPage(el: HTMLElement, view: SyllogismView, place: Chain): v
   };
   const base = { page: 'chain', id: place.id } as const;
   choice(t('Filter'), [[t('Full proof'), filter === 'proof', { ...base, filter: 'proof', mode: place.mode }], [t('All with it'), filter === 'all', { ...base, filter: 'all', mode: place.mode }]]);
-  if (filter === 'proof') choice(t('Display'), [[t('Cards'), mode === 'strip', { ...place, mode: 'strip' }], [t('Outline'), mode === 'outline', { ...place, mode: 'outline' }]]);
+  if (filter === 'proof') choice(t('Display'), [[t('Diagram'), mode === 'diagram', { ...place, mode: 'diagram' }], [t('Cards'), mode === 'strip', { ...place, mode: 'strip' }], [t('Outline'), mode === 'outline', { ...place, mode: 'outline' }]]);
   if (filter === 'proof' && g.provenBy.has(p.path)) iconButton(top, 'share', t('Export as note'), () => view.plugin.run(exportNote(view, p)));
   const waiting = filter === 'proof' ? reviewBelow(g, p.path) : neighbours(g, p.path).filter((s) => s.needsReview);
   if (waiting.length) button(head, waiting.length === 1 ? t('1 syllogism needs review') : t('{0} syllogisms need review', waiting.length), () => new ReviewDialog(view, waiting[0]!).open()).addClass('syl-warning');
 
   if (mode === 'outline') return outline(el.createDiv({ cls: 'syl-outline' }), view, p);
+  if (mode === 'diagram' && g.provenBy.has(p.path)) return drawing(el, view, p);
   const steps = filter === 'proof' ? walk(g, p.path, place.choices ?? []) : [], cards = filter === 'proof' ? steps.map((s) => s.syllogism) : neighbours(g, p.path);
   if (!cards.length) {
     const box = el.createDiv({ cls: 'syl-empty' });

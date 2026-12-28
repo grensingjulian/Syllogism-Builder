@@ -33,7 +33,7 @@ export const DE: Record<string, string> = {
   // Chain
   'Chain': 'Kette', 'Choose a premise to see what proves it and where it is used.': 'Wähle eine Prämisse, um zu sehen, was sie beweist und wo sie gebraucht wird.',
   'Choose a premise': 'Prämisse wählen', 'Premise: {0}. Choose another': 'Prämisse: {0}. Andere wählen', 'Which premise?': 'Welche Prämisse?',
-  'Filter': 'Filter', 'Full proof': 'Ganzer Beweis', 'All with it': 'Alle damit', 'Display': 'Darstellung', 'Cards': 'Karten', 'Outline': 'Gliederung',
+  'Filter': 'Filter', 'Full proof': 'Beweis', 'All with it': 'Alle damit', 'Display': 'Darstellung', 'Diagram': 'Diagramm', 'Cards': 'Karten', 'Outline': 'Liste',
   'Export as note': 'Als Notiz exportieren', 'Exported: {0}': 'Exportiert: {0}',
   '1 syllogism needs review': '1 Syllogismus ist zu prüfen', '{0} syllogisms need review': '{0} Syllogismen sind zu prüfen',
   'This premise has no proof yet.': 'Diese Prämisse hat noch keinen Beweis.', 'No syllogism uses this premise yet.': 'Noch kein Syllogismus verwendet diese Prämisse.', 'Add a proof': 'Beweis hinzufügen',
@@ -41,6 +41,7 @@ export const DE: Record<string, string> = {
   'Proves the thesis': 'Beweist die These', 'Proves the major premise of step {0}': 'Beweist den Obersatz von Schritt {0}', 'Proves the minor premise of step {0}': 'Beweist den Untersatz von Schritt {0}', 'Proves a premise of step {0}': 'Beweist eine Prämisse von Schritt {0}',
   'Proves this premise': 'Beweist diese Prämisse', 'Uses this premise': 'Verwendet diese Prämisse', 'Previous': 'Zurück', 'Next': 'Weiter',
   'Circle: already used above': 'Kreis: kommt weiter oben schon vor', 'Proof shown elsewhere in this outline': 'Beweis steht schon an anderer Stelle', 'Proof': 'Beweis',
+  'Proof shown elsewhere in this diagram': 'Beweis steht schon an anderer Stelle im Diagramm', 'Go on from here': 'Von hier aus weiter', 'Zoom in': 'Vergrößern', 'Zoom out': 'Verkleinern', 'Show everything': 'Alles zeigen',
   // Premise page and dialogs
   'Show chain': 'Kette zeigen', 'Open note': 'Notiz öffnen', 'Edit': 'Bearbeiten', 'History': 'Verlauf', 'Certainty': 'Gewissheit', 'Proof type': 'Beweisart', 'not set': 'nicht angegeben', 'Terms': 'Begriffe', 'Sources': 'Quellen',
   'First principle, not proven further.': 'Erster Grundsatz, wird nicht weiter bewiesen.', 'No source given.': 'Keine Quelle angegeben.',

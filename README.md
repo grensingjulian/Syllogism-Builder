@@ -4,7 +4,7 @@ An Obsidian plugin for building arguments from premises and following them down 
 
 - **Premise:** one statement with its certainty, kind of proof, sources and objections.
 - **Syllogism:** two or more premises and the conclusion that follows. The conclusion is itself a premise and can carry the next argument.
-- **Chain:** what proves a statement, what proves that, and so on. As cards side by side or as an outline.
+- **Chain:** what proves a statement, what proves that, and so on. As a diagram, as cards side by side or as an outline.
 - **Loose ends:** everything that still needs a source, a rating, a reply or another look.
 
 The plugin does not judge whether an argument is valid. That is for you to decide and to note down.

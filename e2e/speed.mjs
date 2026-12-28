@@ -42,13 +42,14 @@ try {
     const input = document.querySelector('.syl-view input');
     await time('search', async () => { input.value = 'grace covenant'; input.dispatchEvent(new Event('input')); await frame(); });
     await time('loose ends page', async () => { await p.open({ page: 'loose' }); await frame(); });
-    await time('chain, 800 steps', async () => { await p.open({ page: 'chain', id: 'p-x0', filter: 'proof' }); await frame(); });
+    await time('chain, 800 steps', async () => { await p.open({ page: 'chain', id: 'p-x0', filter: 'proof', mode: 'strip' }); await frame(); });
     const strip = document.querySelector('.syl-strip'); out['cards drawn'] = strip.querySelectorAll('.syl-card').length;
     const at = strip.getBoundingClientRect(), there = () => document.elementFromPoint(at.x + at.width / 2, at.y + 90)?.closest('.syl-slide')?.querySelector('.syl-card');
     await time('jump to the middle of the chain', async () => {
       strip.scrollTo({ left: strip.scrollWidth / 2, behavior: 'instant' });
       for (let i = 0; !there(); i++) { if (i > 100) throw new Error(`Empty card: ${strip.isConnected} ${strip.scrollLeft} of ${strip.scrollWidth}`); await new Promise((r) => setTimeout(r, 50)); }
     });
+    await time('diagram', async () => { await p.open({ page: 'chain', id: 'p-x0', filter: 'proof' }); await frame(); await frame(); });
     await time('outline', async () => { await p.open({ page: 'chain', id: 'p-x0', filter: 'proof', mode: 'outline' }); await frame(); });
     await p.open({ page: 'premise', id: 'p-x5' }); await frame();
     const file = window.app.vault.getFileByPath('Syllogism Builder/Premises/Premise 5.md'), text = await window.app.vault.read(file);
