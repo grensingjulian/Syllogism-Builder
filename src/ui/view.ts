@@ -25,6 +25,12 @@ let copied: ReadonlySet<string> = new Set();
 /** The ID, or the path when the ID is missing or not unique. */
 export const keyOf = (n: PremiseNode | SyllogismNode): string => (n.note.id && !copied.has(n.note.id) ? n.note.id : n.path);
 
+/** On the phone a note takes the place of the cards. What was seen before is kept for the way back. */
+type Kept = Pick<SyllogismView, 'place' | 'search' | 'shown' | 'draft' | 'look' | 'trail' | 'scroll'>;
+const kept = new WeakMap<WorkspaceLeaf, Kept>();
+/** Obsidian's own history of a tab. Not in the official API, so everything also works without it. */
+interface Insides { history?: { backHistory?: unknown[]; back?(): Promise<void> } }
+
 export class SyllogismView extends ItemView {
   readonly plugin: SyllogismBuilder;
   place: Place = { page: 'syllogisms' };
@@ -35,8 +41,8 @@ export class SyllogismView extends ItemView {
   parts = new Component();
   strip: Strip | null = null;
   look: Look | null = null;
-  private trail: Place[] = [];
-  private scroll = new Map<string, number>();
+  trail: Place[] = [];
+  scroll = new Map<string, number>();
   private drawn = '';
 
   constructor(leaf: WorkspaceLeaf, plugin: SyllogismBuilder) {
@@ -44,6 +50,8 @@ export class SyllogismView extends ItemView {
     this.plugin = plugin;
     // Notes opened on the phone take this tab, and „back“ returns to it.
     this.navigation = true;
+    const before = kept.get(leaf);
+    if (before) Object.assign(this, before);
     this.scope = new Scope(this.app.scope);
     for (const [key, by] of [['ArrowLeft', -1], ['ArrowRight', 1]] as const) this.scope.register([], key, (e) => {
       if (!this.strip || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
@@ -58,9 +66,16 @@ export class SyllogismView extends ItemView {
   protected override async onOpen(): Promise<void> {
     this.addChild(this.parts);
     this.register(this.plugin.store.onChange(() => { if (this.place.page !== 'edit') this.draw(); }));
+    // The arrows at the bottom of the phone otherwise notice only that another note was opened.
+    const bar = (this.app as unknown as { mobileNavbar?: { onLeafChange?(): void } }).mobileNavbar;
+    this.registerEvent(this.leaf.on('history-change' as 'pinned-change', () => bar?.onLeafChange?.()));
     this.draw();
   }
-  protected override async onClose(): Promise<void> { this.strip = null; }
+  protected override async onClose(): Promise<void> {
+    this.strip = null;
+    const { place, search, shown, draft, look, trail, scroll } = this;
+    kept.set(this.leaf, { place, search, shown, draft, look, trail, scroll });
+  }
 
   override getState(): Record<string, unknown> { return { place: this.place }; }
   override async setState(state: { place?: Place } | null, result: ViewStateResult): Promise<void> {
@@ -68,20 +83,26 @@ export class SyllogismView extends ItemView {
     if (next?.page && JSON.stringify(next) !== JSON.stringify(this.place)) {
       const last = this.trail[this.trail.length - 1];
       if (last && JSON.stringify(last) === JSON.stringify(next)) this.trail.pop();
-      else if (this.place.page !== 'edit') this.trail.push(this.place); // an editor that is done is no place to go back to
+      else if (this.place.page !== 'edit') this.trail.push(this.place);
+      // Obsidian's own arrows then work page by page. An editor that is done is no place to go back to.
+      result.history = this.place.page !== 'edit' || !!this.draft;
       this.place = next;
-      result.history = true; // Obsidian's own „back“ then works page by page
       this.draw();
     }
     await super.setState(state, result);
   }
   go(place: Place): void {
-    if (this.place.page === 'edit' && place.page !== 'edit') this.draft = null;
+    // „Edit“ starts from the note. Only the arrows lead back to what was not saved.
+    if (place.page === 'edit' && this.place.page !== 'edit') this.draft = null;
     this.plugin.run(this.leaf.setViewState({ type: VIEW, active: true, state: { place } }));
   }
   /** Same page, only a detail of it changed: nothing for the way back. */
   adjust(place: Place, redraw = true): void { this.place = place; this.app.workspace.requestSaveLayout(); if (redraw) this.draw(); }
-  back(): void { this.go(this.trail[this.trail.length - 1] ?? { page: 'syllogisms' }); }
+  back(): void {
+    const { history } = this.leaf as unknown as Insides;
+    if (history?.backHistory?.length && history.back) this.plugin.run(history.back());
+    else this.go(this.trail[this.trail.length - 1] ?? { page: 'syllogisms' });
+  }
 
   find(key: string | undefined): PremiseNode | SyllogismNode | undefined {
     if (!key) return undefined;

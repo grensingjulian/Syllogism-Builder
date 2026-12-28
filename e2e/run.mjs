@@ -249,6 +249,47 @@ const groups = {
     await page.locator('.syl-box', { hasText: 'Circle: already used above' }).click(); await wait(500);
     assert.ok(await page.evaluate(() => document.activeElement.classList.contains('is-thesis')));
   },
+  /** The arrows of the title bar, on the phone */
+  async arrows(a) {
+    const { page } = a, top = '.workspace-leaf.mod-active .view-header-nav-buttons > *', bottom = '.mobile-navbar-action > .clickable-icon';
+    const tap = async (i) => { await page.locator(top).nth(i).click(); await wait(600); }, back = () => tap(0), forward = () => tap(1);
+    const on = async (want, where) => {
+      const got = await page.evaluate(([top, bottom]) => [top, bottom].map((q) => [...document.querySelectorAll(q)].slice(0, 2).map((e) => e.getAttribute('aria-disabled') === 'false')), [top, bottom]);
+      assert.deepEqual(got, [want, want], where);
+    };
+    const shows = async (page_) => assert.ok(await page.locator(`.syl-page-${page_}`).count(), page_);
+    await a.go({ page: 'syllogisms' }); await on([false, false], 'first page');
+    await a.go({ page: 'premise', id: 'p-8c3q6z' });
+    await page.getByRole('button', { name: 'Show chain' }).click(); await wait(500); await on([true, false], 'chain');
+    for (const place of [{ page: 'premises' }, { page: 'loose' }]) {
+      await a.go(place);
+      const size = await page.evaluate((q) => [...document.querySelectorAll(q)].map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.x >= 0 && r.right <= innerWidth]; }), top);
+      assert.deepEqual(size, [[44, 44, true], [44, 44, true]], place.page);
+    }
+    await back(); await shows('premises'); await back(); await shows('chain'); await on([true, true], 'in the middle');
+    await page.getByLabel('Zoom in').click(); await page.getByLabel('Zoom in').click(); const zoom = await page.locator('.syl-zoom').innerText();
+    await back(); await shows('premise'); await back(); await shows('syllogisms'); await on([false, true], 'at the start');
+    await forward(); await forward(); await shows('chain'); assert.equal(await page.locator('.syl-zoom').innerText(), zoom);
+    // A note in between: there and back, and the diagram is still as it was
+    await page.evaluate(() => { const p = window.app.plugins.plugins['syllogism-builder']; return p.openNote('Start here.md', window.app.workspace.activeLeaf); }); await wait(600);
+    await page.locator(bottom).first().click(); await wait(800);
+    await shows('chain'); assert.equal(await page.locator('.syl-zoom').innerText(), zoom, 'after a note'); await on([true, true], 'after a note');
+    await forward(); assert.equal(await page.evaluate(() => window.app.workspace.activeLeaf.view.getViewType()), 'markdown');
+    await page.locator(bottom).first().click(); await wait(800);
+    // Unsaved changes survive the arrows, a saved editor is not returned to
+    await a.go({ page: 'syllogism', id: 's-3m8q1z' });
+    await page.getByRole('button', { name: 'Edit' }).click(); await wait(400);
+    await page.getByLabel('Inference').fill('Not saved yet');
+    await back(); await shows('syllogism'); await forward(); await shows('edit');
+    assert.equal(await page.getByLabel('Inference').inputValue(), 'Not saved yet');
+    await a.go({ page: 'loose' }); await back(); assert.equal(await page.getByLabel('Inference').inputValue(), 'Not saved yet', 'left through a tab');
+    await page.getByRole('button', { name: 'Save' }).click(); await wait(900); await shows('syllogism');
+    await back(); assert.equal(await page.locator('.syl-page-edit').count(), 0, 'saved editor');
+    // „Edit“ starts from the note
+    await a.go({ page: 'syllogism', id: 's-3m8q1z' }); await page.getByRole('button', { name: 'Edit' }).click(); await wait(400);
+    await page.getByLabel('Inference').fill('Thrown away'); await page.getByRole('button', { name: 'Cancel' }).click(); await wait(500); await shows('syllogism');
+    await page.getByRole('button', { name: 'Edit' }).click(); await wait(400); assert.equal(await page.getByLabel('Inference').inputValue(), 'Not saved yet');
+  },
   async life(a) {
     const t = tools(a), { page } = a, id = 'syllogism-builder';
     // Another folder: empty, and nothing is created until something is saved
@@ -329,7 +370,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     const [name, port] = job;
     let a;
     try {
-      a = await start({ port, phone: name === 'phone' });
+      a = await start({ port, phone: name === 'phone' || name === 'arrows' });
       a.page.setDefaultTimeout(5000);
       await Promise.race([groups[name](a), wait(45000).then(() => { throw new Error('Took longer than 45 seconds'); })]);
       const bad = a.errors.filter((e) => !/net::|Failed to load resource/.test(e));
