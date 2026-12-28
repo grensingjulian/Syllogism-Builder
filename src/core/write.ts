@@ -50,6 +50,8 @@ export function updateLinks(src: string, next: (link: Link, role: Role | 'conclu
 export interface NewRef { role: Role; target: string; version: number }
 const refLine = (r: NewRef) => `- ${title(r.role)}: [[${r.target}]] (v${r.version})`;
 
+export const conclusionLine = (c: { target: string; version: number }) => `- [[${c.target}]] (v${c.version})`;
+
 /** Remarks between the premises stay. A premise that is still there keeps its line as it was written. */
 export function replacePremises(src: string, refs: NewRef[], sameTarget: (written: string, target: string) => boolean): string {
   const note = parseNote(src);
@@ -87,7 +89,7 @@ ${list('topics', p.topics ?? [])}---
 
 ${[section('Statement', p.statement), section('Terms', p.terms ?? ''), section('Sources', p.sources ?? ''), section('Contradicts', ''), section('Objections', ''), section('Notes', '')].join('\n')}`;
 
-export interface NewSyllogism { id: string; premises: NewRef[]; conclusion: { target: string; version: number }; inference?: InferenceStatus; reasoning?: string; topics?: string[] }
+export interface NewSyllogism { id: string; premises: NewRef[]; conclusion: { target: string; version: number } | null; inference?: InferenceStatus; reasoning?: string; topics?: string[] }
 export const newSyllogism = (s: NewSyllogism) => `---
 type: syllogism
 id: ${s.id}
@@ -99,4 +101,4 @@ ${list('topics', s.topics ?? [])}---
 this
 \`\`\`
 
-${[section('Premises', s.premises.map(refLine).join('\n')), section('Conclusion', `- [[${s.conclusion.target}]] (v${s.conclusion.version})`), section('Inference', s.reasoning ?? ''), section('Objections', ''), section('Notes', '')].join('\n')}`;
+${[section('Premises', s.premises.map(refLine).join('\n')), section('Conclusion', s.conclusion ? conclusionLine(s.conclusion) : ''), section('Inference', s.reasoning ?? ''), section('Objections', ''), section('Notes', '')].join('\n')}`;
