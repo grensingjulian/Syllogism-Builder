@@ -23,6 +23,6 @@ test('no translation is left over, and all keep their placeholders', () => {
   assert.deepEqual(Object.entries(DE).filter(([en, de]) => holes(en) !== holes(de)).map(([en]) => en), []);
 });
 test('the language follows Obsidian', () => {
-  setLanguage('de'); assert.equal(t('Step {0} of {1}', 2, 5), 'Schritt 2 von 5');
-  setLanguage('fr'); assert.equal(t('Inference {0}¦foot', 'valid'), 'Inference valid');
+  setLanguage('de'); assert.equal(t('Proof {0} of {1}', 2, 5), 'Beweis 2 von 5');
+  setLanguage('fr'); assert.equal(t('inference {0}', 'valid'), 'inference valid');
 });

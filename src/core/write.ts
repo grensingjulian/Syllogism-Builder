@@ -1,7 +1,7 @@
 // Changes one section and leaves every other character of the note alone.
-import { parseNote, PREMISE_SECTIONS, SYLLOGISM_SECTIONS } from './parse.ts';
-import { eolOf, sections, splitLines } from './text.ts';
-import type { Certainty, InferenceStatus, Link, ProofKind, Range, Role } from './types.ts';
+import { OBJECTION_FIELD, objectionLines, parseNote, PREMISE_SECTIONS, readLink, SYLLOGISM_SECTIONS } from './parse.ts';
+import { eolOf, oneLine, sections, splitLines } from './text.ts';
+import type { Certainty, InferenceStatus, Link, Objection, ProofKind, Range, Role } from './types.ts';
 
 type SectionName = (typeof PREMISE_SECTIONS)[number] | (typeof SYLLOGISM_SECTIONS)[number];
 const title = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -70,6 +70,59 @@ export function replacePremises(src: string, refs: NewRef[], sameTarget: (writte
     if (!drop.has(i)) out.push(lines[i]!.text);
   }
   return replaceSection(src, 'premises', out.join('\n'));
+}
+
+// ---------- Objections and contradictions ----------
+
+const FIELDS = ['type', 'status', 'source', 'objection', 'reply'] as const;
+/** Text typed into a field must not become a heading, or the note would be read differently. */
+const harmless = (s: string) => s.trim().replace(/^(\s*)(#{1,6}\s)/gm, '$1\\$2');
+const fieldLine = (o: Objection, f: (typeof FIELDS)[number]) => `- ${title(f)}:${o[f].trim() ? ` ${harmless(o[f])}` : ''}`;
+
+/** Changes the objection at `index`, or adds one when index is -1. Only the fields that differ are written. */
+export function writeObjection(src: string, index: number, next: Objection): string {
+  const note = parseNote(src);
+  if (!note) return src;
+  const lines = splitLines(src), s = sections(src, note.kind === 'premise' ? PREMISE_SECTIONS : SYLLOGISM_SECTIONS, lines).get('objections'), eol = eolOf(src);
+  const spans = s ? objectionLines(lines, s) : [], span = spans[index], old = note.objections[index];
+  if (!span || !old) {
+    const level = spans.find((x) => x.heading)?.heading!.level ?? (s?.level ?? 2) + 1;
+    const text = [`${'#'.repeat(Math.min(6, level))} ${oneLine(next.title) || 'Objection'}`, ...FIELDS.map((f) => fieldLine(next, f))].join('\n');
+    return replaceSection(src, 'objections', [s ? src.slice(...s.range).trim() : '', text].filter(Boolean).join('\n\n'));
+  }
+  const edits: { range: Range; text: string }[] = [], own = (t: string) => t.replace(/\n/g, eol);
+  if (span.heading && oneLine(next.title) !== old.title && next.title.trim()) { const l = lines[span.heading.line]!; edits.push({ range: [l.start, l.end], text: `${'#'.repeat(span.heading.level)} ${oneLine(next.title)}` }); }
+  const missing: string[] = [];
+  for (const f of FIELDS) {
+    if (next[f].trim() === old[f]) continue;
+    let from = -1, to = -1;
+    for (let i = span.from; i < span.to; i++) {
+      const name = OBJECTION_FIELD.exec(lines[i]!.text)?.[1]!.toLowerCase();
+      if (from >= 0 && name) break;
+      if (name === f) from = i;
+      if (from >= 0 && lines[i]!.text.trim()) to = i;
+    }
+    if (from < 0) missing.push(fieldLine(next, f)); else edits.push({ range: [lines[from]!.start, lines[to]!.end], text: own(fieldLine(next, f)) });
+  }
+  if (missing.length) {
+    let last = span.from - 1;
+    for (let i = span.from; i < span.to; i++) if (lines[i]!.text.trim()) last = i;
+    const at = lines[last]!.end;
+    // The last field may be replaced as well; then the new ones go behind it.
+    const there = edits.find((e) => e.range[1] === at);
+    if (there) there.text += own(`\n${missing.join('\n')}`); else edits.push({ range: [at, at], text: own(`\n${missing.join('\n')}`) });
+  }
+  return splice(src, edits);
+}
+
+/** Links that are no longer wanted go, new ones are added below. Remarks between them stay. */
+export function writeContradicts(src: string, targets: string[], sameTarget: (written: string, target: string) => boolean): string {
+  const note = parseNote(src);
+  if (note?.kind !== 'premise') return src;
+  const s = sections(src, PREMISE_SECTIONS).get('contradicts'), lines = s ? src.slice(...s.range).trim().split(/\r?\n/) : [];
+  const kept = lines.filter((l) => { const link = readLink(l, 0); return !link || targets.some((t) => sameTarget(link.target, t)); });
+  const added = targets.filter((t) => !note.contradicts.some((l) => sameTarget(l.target, t))).map((t) => `- [[${t}]]`);
+  return replaceSection(src, 'contradicts', [...kept, ...added].join('\n'));
 }
 
 // ---------- New notes ----------

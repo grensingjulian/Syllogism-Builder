@@ -141,7 +141,7 @@ export class Tracker {
     if (!isNew) return 'known'; // the baseline differs from its history: that is already listed under loose ends
     this.device.conflicts[s.id] = s.version;
     this.save();
-    new Notice(t('Version {0} was already saved with a different text. Nothing was overwritten. See loose ends.', s.version), 10000);
+    new Notice(t('Version {0} was already saved with a different text. Nothing was overwritten. See “To do”.', s.version), 10000);
     return 'conflict';
   }
 

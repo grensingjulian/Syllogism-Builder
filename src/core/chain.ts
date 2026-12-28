@@ -1,52 +1,26 @@
 // Ways through a proof. A proof may lead back to itself, so every walk remembers where it has been.
 import type { Graph, PremiseNode, RefNode, SyllogismNode } from './graph.ts';
 
-/** What was picked at one step. Missing values mean: the first possibility. */
-export interface Choice { proof?: number; /** Path of the premise whose proof comes next */ next?: string }
-export interface Step {
-  conclusion: PremiseNode;
-  proofs: SyllogismNode[];
-  proof: number;
-  syllogism: SyllogismNode;
-  /** The premise that the next step proves */
-  next: PremiseNode | null;
-}
-/** Number of the step a premise leads back to, or -1. */
-export const leadsBack = (steps: Step[], step: number, r: RefNode) => (r.premise ? steps.slice(0, step + 1).findIndex((s) => s.conclusion.path === r.premise!.path) : -1);
-export const isProven = (g: Graph, r: RefNode) => !!r.premise && g.provenBy.has(r.premise.path);
+export const isProven = (g: Graph, premise: PremiseNode | null) => !!premise && g.provenBy.has(premise.path);
 
-/** One path from the thesis down to a premise without a proof. */
-export function walk(g: Graph, thesis: string, choices: readonly Choice[]): Step[] {
-  const out: Step[] = [], seen = new Set<string>();
-  let here = g.premises.get(thesis) ?? null;
-  while (here && !seen.has(here.path)) {
-    const proofs = g.provenBy.get(here.path);
-    if (!proofs?.length) break;
-    seen.add(here.path);
-    const c = choices[out.length] ?? {}, proof = Math.min(Math.max(c.proof ?? 0, 0), proofs.length - 1), syllogism = proofs[proof]!;
-    const open = syllogism.premises.flatMap((r) => (isProven(g, r) && !seen.has(r.premise!.path) ? [r.premise!] : []));
-    const next: PremiseNode | null = open.find((p) => p.path === c.next) ?? open[0] ?? null;
-    out.push({ conclusion: here, proofs, proof, syllogism, next });
-    here = next;
+/** Upwards from a statement to what is finally shown with its help. The statement itself when nothing uses it. */
+export function thesisOf(g: Graph, premise: string): string {
+  const seen = new Set([premise]);
+  for (let at = premise; ; ) {
+    const next = (g.usedIn.get(at) ?? []).flatMap((s) => (s.conclusion?.premise && !seen.has(s.conclusion.premise.path) ? [s.conclusion.premise.path] : []))[0];
+    if (next === undefined) return at;
+    seen.add(next);
+    at = next;
   }
-  return out;
 }
-/** A different pick at one step. What came after it no longer applies. */
-export const choose = (choices: readonly Choice[], step: number, c: Choice): Choice[] => [...Array.from({ length: step }, (_, i) => choices[i] ?? {}), c];
-
-/** Every syllogism that uses the premise or proves it. */
-export function neighbours(g: Graph, premise: string): SyllogismNode[] {
-  return [...new Set([...(g.provenBy.get(premise) ?? []), ...(g.usedIn.get(premise) ?? [])])];
-}
-
-/** Syllogisms at or below this premise that wait for a review. */
-export function reviewBelow(g: Graph, premise: string): SyllogismNode[] {
-  const seen = new Set([premise]), found = new Set<SyllogismNode>(), todo = [premise];
+/** Paths of everything a proof consists of: the statement, every proof below it and their premises. */
+export function within(g: Graph, premise: string): Set<string> {
+  const seen = new Set([premise]), todo = [premise];
   for (let p = todo.pop(); p !== undefined; p = todo.pop()) for (const s of g.provenBy.get(p) ?? []) {
-    if (s.needsReview) found.add(s);
+    seen.add(s.path);
     for (const r of s.premises) if (r.premise && !seen.has(r.premise.path)) { seen.add(r.premise.path); todo.push(r.premise.path); }
   }
-  return [...found];
+  return seen;
 }
 
 export interface Branch {

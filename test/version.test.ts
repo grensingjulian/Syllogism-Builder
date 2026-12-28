@@ -4,7 +4,6 @@ import { differsFromHistory } from '../src/core/graph.ts';
 import { check, lostId } from '../src/core/checks.ts';
 import { fingerprint, historyFile, historyText, readHistory, sameContent, settle, snapshot, type Snapshot } from '../src/core/version.ts';
 import { updateLinks } from '../src/core/write.ts';
-import { reviewBelow } from '../src/core/chain.ts';
 import { PREMISE, SYLLOGISM, vault } from './helpers.ts';
 
 const lookup = (t: string) => ({ id: `p-${t.length}${t[0]}`, name: t, version: 1 });
@@ -64,14 +63,12 @@ test('history files are recognised by their path', () => {
   assert.equal(f('B/History/p-1/note.md'), null);
   assert.equal(f('B/Premises/v1.md'), null);
 });
-test('a changed premise marks every syllogism that uses the old version, and the chain above', () => {
+test('a changed premise marks every syllogism that uses the old version', () => {
   const v = vault();
   for (const x of 'TABC') v.premise(x);
   v.syllogism('1', ['A', 'B'], 'T'); v.syllogism('2', ['C', 'B'], 'A'); v.syllogism('3', ['C', 'A'], 'B'); v.syllogism('4', ['A', 'A'], 'T');
-  assert.equal(reviewBelow(v.index.graph, 'P/T.md').length, 0);
   v.set('P/C.md', v.files.get('P/C.md')!.replace('version: 1', 'version: 2'));
   assert.deepEqual([...v.index.graph.syllogisms.values()].filter((s) => s.needsReview).map((s) => s.name), ['2', '3']);
-  assert.deepEqual(reviewBelow(v.index.graph, 'P/T.md').map((s) => s.name).sort(), ['2', '3']);
   v.set('S/2.md', updateLinks(v.files.get('S/2.md')!, (l) => (l.target === 'C' ? { version: 2 } : null)));
   assert.deepEqual([...v.index.graph.syllogisms.values()].filter((s) => s.needsReview).map((s) => s.name), ['3']);
 });

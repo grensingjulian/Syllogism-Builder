@@ -1,9 +1,9 @@
 // Small building blocks of the interface.
 import { MarkdownRenderer, setIcon, type App, type Component } from 'obsidian';
-import { rank } from '../core/graph.ts';
+import { rank, type PremiseNode } from '../core/graph.ts';
 import type { Certainty } from '../core/types.ts';
 import { t } from '../i18n.ts';
-import { certaintyName } from '../labels.ts';
+import { certaintyName, proofName } from '../labels.ts';
 
 export function button(el: HTMLElement, text: string, act: (e: MouseEvent) => void, look: 'main' | 'text' | 'row' = 'text'): HTMLButtonElement {
   const b = el.createEl('button', { text, cls: `syl-${look}`, attr: { type: 'button' } });
@@ -66,4 +66,14 @@ export function keepFocus(el: HTMLElement): () => void {
     same?.focus({ preventScroll: true });
     if (caret !== null && same?.matches('input')) (same as HTMLInputElement).setSelectionRange(caret, caret);
   };
+}
+
+/** One statement, the same everywhere. */
+export function statementRow(el: HTMLElement, p: PremiseNode, act: () => void): HTMLElement {
+  const b = button(el, '', act, 'row');
+  b.createDiv({ cls: 'syl-row-title', text: p.statement });
+  const meta = b.createDiv({ cls: 'syl-meta' });
+  bar(meta, p.note.certainty);
+  if (p.note.proof) meta.createSpan({ text: proofName(p.note.proof) });
+  return b;
 }

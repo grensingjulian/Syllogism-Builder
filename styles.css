@@ -9,41 +9,39 @@
 .syl [hidden] { display: none; }
 
 /* ---------- The tab ---------- */
-.workspace-leaf-content .view-content.syl-view { container-type: inline-size; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.workspace-leaf-content .view-content.syl-view { container-type: inline-size; display: flex; flex-direction: column; padding: 0; overflow: hidden; --syl-below: 0px; }
+/* Only where Obsidian's bar floats above the page, and not while the keyboard hides it. */
+.is-phone:is(.is-floating-nav, .auto-full-screen) .view-content.syl-view { --syl-below: max(0px, var(--view-bottom-spacing, 64px)); }
 /* Obsidian's own arrows. On the phone it hides them. */
 .is-phone .workspace-leaf-content[data-type='syllogism-builder'] .view-header-nav-buttons { display: flex; gap: 0; }
 .is-phone .workspace-leaf-content[data-type='syllogism-builder'] .view-header-nav-buttons > .clickable-icon { width: 44px; height: 44px; justify-content: center; }
-.is-phone .syl-backline { display: none; }
 /* Text column of 760px, also for everything that has to line up with it. */
 .syl-view > * { --syl-side: max(16px, calc((100cqw - 760px) / 2)); }
-.syl-page { flex: 1; min-height: 0; overflow-y: auto; padding: 20px var(--syl-side) 48px; }
-.is-phone .syl-page { padding-bottom: calc(var(--view-bottom-spacing, var(--navbar-height, 64px)) + 32px); }
-
-.syl-tabs { flex: none; display: flex; gap: clamp(14px, 4.5cqw, 32px); padding: 0 var(--syl-side); overflow: hidden; }
+.syl-home { flex: 1; min-height: 0; overflow-y: auto; padding: 16px var(--syl-side) calc(var(--syl-below) + 40px); }
+.syl-tabs { flex: none; display: flex; gap: clamp(18px, 6cqw, 32px); padding: 0 var(--syl-side); border-bottom: 1px solid var(--syl-line); }
 .syl .syl-tabs button { flex: none; min-height: 44px; height: auto; padding: 0; gap: 5px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-medium); font-weight: 400; }
 .syl .syl-tabs button[aria-current='page'] { border-bottom-color: var(--syl-red); color: var(--text-normal); font-weight: 700; }
-@container (max-width: 400px) { .syl .syl-tabs button { font-size: 14px; } .syl-tabs { justify-content: space-between; gap: 6px; } }
 
 /* ---------- Type ---------- */
-.syl :is(.syl-thesis, .syl-statement, .syl-row-title, h3, .syl-objection-title, .syl-empty, textarea.syl-serif), .syl-dialog .modal-title { font-family: var(--syl-serif); }
-.syl .syl-thesis { margin: 8px 0 14px; font-size: 26px; font-weight: 500; line-height: 1.28; letter-spacing: -0.005em; text-wrap: pretty; }
-@container (max-width: 480px) { .syl .syl-thesis { font-size: 23px; } }
-.syl-label, .syl-quiet, .syl-meta, .syl-foot, .syl-slide-top { color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+.syl :is(.syl-thesis, .syl-statement, .syl-row-title, h3, .syl-objection-title, .syl-empty, .syl-because, textarea.syl-serif) { font-family: var(--syl-serif); }
+.syl .syl-thesis { margin: 2px 0 12px; font-size: 22px; font-weight: 500; line-height: 1.3; text-wrap: pretty; }
+.syl-label, .syl-quiet, .syl-meta, .syl-foot { color: var(--text-muted); font-size: 13px; line-height: 1.45; }
 .syl-row-title { margin: 0; font-size: 17px; line-height: 1.4; color: var(--text-normal); white-space: pre-line; }
-.syl-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.syl-red, .syl-flag, .syl-warning { color: var(--syl-red); }
+.syl-red, .syl-flag { color: var(--syl-red); }
 .syl-meta, .syl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; }
 .syl-count { margin-left: 6px; color: var(--text-muted); font: 400 13px var(--font-interface); font-variant-numeric: tabular-nums; }
 .syl-tabs .syl-count { margin: 0; color: var(--syl-red); }
-.syl-empty { max-width: 30em; margin: 12vh auto 0; text-align: center; font-size: 19px; line-height: 1.5; }
-.syl-empty p { margin: 0 0 20px; }
-.syl .syl-section { margin-top: 34px; }
-.syl .syl-section > h3 { margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--text-normal); font-size: 18px; font-weight: 600; line-height: 1.3; }
-.syl-section > :is(.syl-meta, .syl-quiet) { padding-top: 8px; }
+.syl-empty { max-width: 28em; margin: 10vh auto 0; text-align: center; font-size: 19px; line-height: 1.5; }
+.syl .syl-because { color: var(--syl-red); font-size: 17px; font-style: italic; }
+.syl .syl-section { margin-top: 30px; }
+.syl .syl-section > h3 { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; border-bottom: 1px solid var(--text-normal); font-size: 18px; font-weight: 600; line-height: 1.3; }
+.syl .syl-section > h3 > .syl-text { margin-left: auto; padding-left: 16px; font-family: var(--font-interface); font-size: 14px; font-weight: 400; }
+.syl-section > :is(.syl-meta, .syl-quiet) { padding-top: 6px; }
 .syl-prose { line-height: 1.55; font-size: 15px; }
+.syl-prose + .syl-prose { margin-top: 6px; }
 .syl .syl-prose > :first-child { margin-top: 0; }
 .syl .syl-prose > :last-child { margin-bottom: 0; }
-:is(.syl-objection, .syl-section) > .syl-prose { margin-top: 8px; }
+.syl-objection > .syl-prose { margin-top: 8px; }
 
 /* ---------- Certainty ---------- */
 .syl-certainty { display: inline-flex; align-items: center; gap: 8px; color: var(--text-normal); white-space: nowrap; }
@@ -52,42 +50,121 @@
 .syl-bar i.is-full { background: var(--syl-red); }
 
 /* ---------- Controls ---------- */
-.syl :is(.syl-main, .syl-text, .syl-icon, .syl-row, .syl-follow), .syl button:is(.syl-statement, .syl-row-title) { height: auto; min-height: 44px; border: 0; box-shadow: none; white-space: normal; cursor: pointer; }
+.syl :is(.syl-main, .syl-text, .syl-icon, .syl-row), .syl button.syl-statement { height: auto; min-height: 44px; border: 0; box-shadow: none; white-space: normal; cursor: pointer; }
 .syl .syl-main { padding: 8px 24px; border-radius: 22px; background: var(--syl-button); color: #fff; font-size: var(--font-ui-medium); font-weight: 500; }
 .syl .syl-text { padding: 8px 0; border-radius: 0; background: none; color: var(--syl-red); font-size: var(--font-ui-medium); }
 .syl .syl-icon { flex: none; width: 44px; padding: 0; background: none; color: var(--text-normal); }
 .syl button:disabled { opacity: .35; cursor: default; }
 @media (hover: hover) {
   .syl .syl-main:hover:not(:disabled) { background: var(--syl-button); filter: brightness(1.12); }
-  .syl .syl-text:hover, .syl button.syl-row-title:hover, .syl button.syl-statement:hover { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .syl .syl-text:hover, .syl button.syl-statement:hover { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .syl :is(.syl-icon, .syl-tabs button):hover { background: none; color: var(--text-normal); }
   .syl .syl-row:is(button):hover { background: none; }
   .syl .syl-row:is(button):hover .syl-row-title { color: var(--syl-red); }
 }
 /* Obsidian draws the focus as a shadow, which these flat buttons do not have. */
-.syl :is(button, select, input, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--syl-red); outline-offset: 2px; box-shadow: none; }
-.syl :is(.syl-row, .syl-strip, .syl-tabs button):focus-visible { outline-offset: -2px; }
-.syl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px clamp(14px, 4cqw, 24px); margin-top: 18px; }
+.syl :is(button, select, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--syl-red); outline-offset: 2px; box-shadow: none; }
+.syl :is(.syl-row, .syl-stage, .syl-tabs button):focus-visible { outline-offset: -2px; }
+.syl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
 .syl-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 8px; }
 .syl .syl-search { flex: 1 1 200px; min-width: 0; height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--text-normal); border-radius: 0; background: none; box-shadow: none; font-size: 16px; }
-.syl-backline { margin: -12px 0 4px; }
-.syl .syl-backline .syl-text { color: var(--text-muted); }
-.syl-pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px 20px; margin-top: 18px; }
+.syl-pair { margin: 10px 0 8px; }
 .syl-field { display: block; min-width: 0; }
+.syl-pair .syl-field { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--syl-line); }
+.syl-pair .syl-label { flex: none; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.syl-pair .syl-bar i { width: 9px; }
+.syl-stack { display: grid; gap: 14px; margin-bottom: 8px; }
 .syl .syl-field :is(select, textarea) { display: block; width: 100%; max-width: none; min-height: 44px; margin: 0; border: 0; border-bottom: 1px solid var(--syl-line); border-radius: 0; background-color: transparent; box-shadow: none; color: var(--text-normal); font-size: 16px; }
-.syl .syl-field select { padding: 0 24px 0 0; }
+.syl .syl-field select { padding: 0 24px 0 0; background-position: right 2px center; text-overflow: ellipsis; }
+.syl .syl-pair select { flex: 1; width: auto; min-width: 0; border: 0; text-align: right; }
 .syl .syl-field textarea { padding: 9px 0; line-height: 1.45; resize: none; overflow: hidden; }
 .syl .syl-field textarea.syl-serif { font-size: 18px; }
 .syl .syl-field :is(select, textarea):hover { background-color: transparent; }
 .syl .syl-field :is(select, textarea):focus { border-bottom-color: var(--syl-red); }
+/* A red line is enough in a field that shows a cursor anyway. */
+.syl .syl-field textarea:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--syl-red); }
 
 /* ---------- Rows ---------- */
 .syl-row { padding: 12px 0; border-bottom: 1px solid var(--syl-line); }
 .syl button.syl-row { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; width: 100%; padding: 13px 0; border-bottom: 1px solid var(--syl-line); border-radius: 0; background: none; text-align: left; color: var(--text-normal); font-weight: 400; }
 .syl-circle { margin: 2px 0 0; padding-left: 0; list-style: none; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
 .syl-circle li { padding-left: 14px; border-left: 1px solid var(--syl-red); }
-.syl-objection { padding: 12px 0; border-bottom: 1px solid var(--syl-line); }
-.syl-objection-title { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.syl-circle li + li { padding-top: 6px; }
+.syl-objection { padding: 4px 0 12px; border-bottom: 1px solid var(--syl-line); }
+.syl-objection-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.syl .syl-objection-title .syl-text { flex: none; font-family: var(--font-interface); font-size: 14px; font-weight: 400; }
+
+/* ---------- An argument: map and panel, always both ---------- */
+.syl-top { flex: none; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--syl-line); }
+.syl .syl-top .syl-text { color: var(--text-muted); font-size: 14px; }
+.syl-split { container: syl-split / size; position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.syl-map { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; }
+.syl-panel { flex: none; display: flex; flex-direction: column; height: var(--syl-height, 58%); max-height: calc(100% - 84px); background: var(--background-primary); border-top: 1px solid var(--text-normal); }
+.syl-panel[data-size='low'] { height: var(--syl-height, calc(60px + var(--syl-below))); }
+.syl-panel[data-size='tall'] { height: var(--syl-height, calc(100% - 84px)); }
+.syl-grip { flex: none; position: relative; padding: 8px 16px 0; touch-action: none; cursor: grab; }
+.syl .syl-grip > button { position: absolute; inset: 0 auto auto calc(50% - 40px); display: block; width: 80px; min-height: 24px; height: 24px; padding: 0; background: none; }
+.syl .syl-grip > button::after { content: ''; position: absolute; top: 7px; left: 22px; width: 36px; height: 4px; border-radius: 2px; background: var(--text-faint); }
+.syl-panel-head { display: flex; align-items: center; min-height: 52px; padding-top: 8px; }
+.syl-panel-title { font-weight: 600; }
+.syl-panel-head > .syl-text + .syl-panel-title { margin-left: 16px; }
+.syl-steps { display: flex; align-items: center; margin-left: auto; font-variant-numeric: tabular-nums; }
+.syl .syl-more { margin-right: -12px; }
+.syl-more:nth-child(2) { margin-left: auto; }
+.syl-panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(var(--syl-below) + 28px); container-type: inline-size; }
+.syl-panel-foot { flex: none; display: flex; align-items: center; gap: 20px; padding: 8px 16px calc(var(--syl-below) + 8px); border-top: 1px solid var(--syl-line); }
+.syl-panel-foot:empty { display: none; }
+.syl-panel:has(.syl-panel-foot:not(:empty)) .syl-panel-body { padding-bottom: 28px; }
+.syl-panel-body > .syl-field, .syl-group { margin-top: 18px; }
+.syl-panel-body > .syl-field:first-child, .syl-group:first-child { margin-top: 4px; }
+.syl-group + .syl-because { margin-top: 18px; }
+.syl-because + div > .syl-group:first-child { margin-top: 8px; }
+.syl-suggest:not(:empty) { padding-top: 8px; }
+.syl .syl-suggest button.syl-row { padding: 9px 0; }
+.syl-version { margin-top: 26px; }
+.syl-issue { margin: 0 0 18px; padding: 10px 0 6px 14px; border-left: 2px solid var(--syl-red); }
+.syl-issue-title { color: var(--syl-red); font-weight: 600; font-size: 15px; }
+.syl-issue .syl-actions { margin-top: 4px; }
+@container (min-width: 720px) {
+  .syl-split { flex-direction: row; }
+  .syl-panel, .syl-panel[data-size] { width: clamp(340px, 38cqw, 460px); height: auto; max-height: none; border-top: 0; border-left: 1px solid var(--syl-line); }
+  .syl-grip { padding-top: 0; cursor: default; touch-action: auto; }
+  .syl .syl-grip > button { display: none; }
+  .syl-panel-head { padding-top: 0; }
+  .syl-grip, .syl-panel-foot { padding-inline: 24px; }
+  .syl-panel-body { padding-inline: 24px; }
+}
+
+/* With the keyboard open there is only room for what is being typed. */
+@container syl-split (max-width: 719px) and (max-height: 460px) { .syl-panel.is-form { height: var(--syl-height, 100%); max-height: 100%; } .is-form .syl-panel-head { display: none; } .is-form .syl-grip { min-height: 24px; } }
+
+/* The map: the only place with boxes, because here lines already mean something. */
+.syl-stage { flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; cursor: grab; scrollbar-width: none; }
+.syl-stage:active { cursor: grabbing; }
+.syl-space { position: relative; overflow: hidden; }
+.syl-canvas { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.syl-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.syl-lines path { fill: none; stroke: var(--text-faint); stroke-width: 1px; }
+.syl-lines path.is-review { stroke: var(--syl-red); }
+.syl .syl-canvas > :is(.syl-box, .syl-joint) { position: absolute; height: auto; margin: 0; box-shadow: none; white-space: normal; }
+.syl .syl-canvas > .syl-box { display: block; width: 232px; min-height: 44px; padding: 10px 12px 11px; border: 1px solid var(--text-faint); border-radius: 2px; background: var(--background-primary); text-align: left; opacity: 1; }
+.syl .syl-canvas.is-narrow > .syl-box { width: 170px; padding: 8px 10px 9px; }
+.syl .syl-canvas > .syl-box.is-thesis { width: 300px; border-color: var(--text-normal); }
+.syl .syl-canvas > .syl-box:is(.is-stop, .is-draft) { border-style: dashed; }
+.syl .syl-canvas > .syl-box.is-selected { border-color: var(--syl-red); outline: 2px solid var(--syl-red); outline-offset: -1px; }
+.syl .syl-row-title.is-empty { color: var(--text-muted); font-style: italic; }
+.syl-box .syl-row-title { font-size: 16px; line-height: 1.35; }
+.is-narrow > .syl-box:not(.is-thesis) .syl-row-title { font-size: 15px; }
+.is-narrow > .syl-box:not(.is-thesis) .syl-bar i { width: 8px; }
+.syl-box.is-thesis .syl-row-title { font-size: 18px; }
+.syl-box .syl-meta { margin-top: 6px; font-size: 12px; }
+.syl .syl-canvas > .syl-joint { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: max-content; min-width: 72px; min-height: 44px; max-width: 150px; padding: 10px 8px 4px; background: none; font-size: 12px; line-height: 1.35; text-align: center; color: var(--text-muted); }
+.syl .syl-joint .syl-because { padding: 0 9px 1px; border-radius: 12px; line-height: 22px; font-size: 16px; }
+.syl .syl-joint.is-selected .syl-because { background: var(--syl-button); color: #fff; }
+.syl-zoom { display: flex; align-items: center; margin-left: auto; margin-right: -12px; }
+.syl-percent { min-width: 44px; text-align: center; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Two fingers do the same, and the map needs the room. */
+@container (max-width: 719px) { .syl .syl-zoom > :not(:last-child) { display: none; } }
 
 /* ---------- The card ---------- */
 .syl-card { padding: 10px 0 0; }
@@ -99,101 +176,14 @@
 .syl .syl-conclusion .syl-statement { margin-top: 0; font-size: 24px; line-height: 1.33; }
 .syl-foot { margin-top: 20px; font-size: 12px; }
 .syl-foot .syl-text { margin-left: auto; font-size: 14px; }
-@container (min-width: 700px) { .syl-page-syllogism .syl-card { padding: 18px 0 4px; } .syl .syl-page-syllogism .syl-statement { font-size: 23px; } .syl .syl-page-syllogism .syl-conclusion .syl-statement { font-size: 27px; } }
-@container (max-width: 480px) { .syl-pair { grid-template-columns: minmax(0, 1fr); } }
 /* In a note */
 .syl-block { max-width: 760px; margin: 4px 0; padding: 4px 0 10px; border-block: 1px solid var(--syl-line); }
 .syl-block .syl-foot { margin-top: 10px; }
 /* Live Preview draws a frame around the block under the pointer */
 .cm-embed-block .syl-block { margin: 0; padding-inline: 14px; }
 
-.syl .syl-follow { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; margin-top: 2px; padding: 6px 0; border-radius: 0; background: none; color: var(--syl-red); font-size: 15px; text-align: left; }
-.syl .syl-follow[aria-pressed='true'] { font-weight: 700; }
-.syl-follow .syl-quiet { margin-left: auto; color: var(--syl-red); font-weight: 400; }
 
-/* ---------- Chain ---------- */
-.syl-page-chain { display: flex; flex-direction: column; padding-top: 6px; }
-.syl-page-chain:has(.syl-strip, .syl-diagram) { padding: 6px 0 0; overflow: hidden; }
-.syl-chain-head { flex: none; }
-.syl-page-chain:has(.syl-strip, .syl-diagram) .syl-chain-head { padding: 0 var(--syl-side); }
-.syl-chain-thesis { display: flex; align-items: center; border-bottom: 1px solid var(--syl-line); }
-.syl .syl-chain-thesis > .syl-row { flex: 1; min-width: 0; padding: 8px 0; min-height: 44px; border: 0; }
-.syl-chain-head .syl-clamp { -webkit-line-clamp: 1; }
-.syl-chain-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
-.syl-switch { display: flex; gap: clamp(11px, 3.6cqw, 16px); }
-.syl .syl-switch button { color: var(--text-muted); font-size: 14px; }
-.syl .syl-switch button[aria-pressed='true'] { color: var(--text-normal); font-weight: 700; text-decoration: underline; text-decoration-color: var(--syl-red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.syl .syl-warning { font-size: 14px; }
-.syl .syl-chain-head > .syl-warning { display: block; min-height: 44px; padding: 0; }
-
-.syl-strip { flex: 1; min-height: 0; display: flex; gap: 32px; padding: 0 32px 0 var(--syl-side); scroll-padding-inline: var(--syl-side); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; border-top: 1px solid var(--syl-line); }
-.syl-slide { position: relative; flex: none; width: min(440px, 100cqw - 60px); padding-bottom: 28px; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always; }
-.syl-slide-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 44px; }
-.syl-proofs { display: flex; align-items: center; color: var(--text-normal); }
-/* Steps of one proof hang together. Neighbours do not. */
-.syl-strip.is-proof .syl-slide + .syl-slide .syl-slide-top::before { content: ''; width: 14px; border-top: 1px solid var(--syl-red); margin-right: 8px; }
-.syl-strip.is-proof .syl-slide + .syl-slide .syl-slide-top { justify-content: flex-start; }
-.syl-strip.is-proof .syl-slide + .syl-slide .syl-proofs { margin-left: auto; }
-.syl-position { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; border-top: 1px solid var(--syl-line); font-size: 14px; font-variant-numeric: tabular-nums; }
-.is-phone .syl-page-chain:has(.syl-strip, .syl-diagram) { padding-bottom: var(--view-bottom-spacing, var(--navbar-height, 52px)); }
-
-/* Diagram: the only place with boxes, because here lines already mean something. */
-.syl-diagram { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; border-top: 1px solid var(--syl-line); cursor: grab; }
-.syl-diagram:active { cursor: grabbing; }
-.syl-space { position: relative; overflow: hidden; }
-.syl-canvas { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
-.syl-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
-.syl-lines path { fill: none; stroke: var(--text-faint); stroke-width: 1px; }
-.syl-lines path.is-review { stroke: var(--syl-red); }
-.syl .syl-canvas > :is(.syl-box, .syl-joint) { position: absolute; height: auto; margin: 0; box-shadow: none; white-space: normal; }
-.syl .syl-canvas > .syl-box { display: block; width: 232px; min-height: 44px; padding: 10px 12px 11px; border: 1px solid var(--text-faint); border-radius: 2px; background: var(--background-primary); text-align: left; }
-.syl .syl-canvas.is-narrow > .syl-box { width: 170px; padding: 8px 10px 9px; }
-.syl .syl-canvas > .syl-box.is-thesis { width: 300px; border: 1px solid var(--text-normal); border-top: 3px solid var(--syl-red); }
-.syl .syl-canvas > .syl-box.is-stop { border-style: dashed; }
-.syl-box .syl-row-title { font-size: 16px; line-height: 1.35; }
-.is-narrow > .syl-box:not(.is-thesis) .syl-row-title { font-size: 15px; }
-.is-narrow > .syl-box:not(.is-thesis) .syl-bar i { width: 8px; }
-.syl-box.is-thesis .syl-row-title { font-size: 18px; }
-.syl-box .syl-meta { margin-top: 6px; font-size: 12px; }
-.syl .syl-canvas > .syl-joint { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: max-content; min-width: 44px; min-height: 44px; max-width: 150px; padding: 8px 8px 4px; background: none; font-size: 12px; line-height: 1.35; text-align: center; color: var(--text-muted); }
-.syl-sign { color: var(--syl-red); font: 26px/1 var(--syl-serif); }
-.syl-zoom { min-width: 48px; text-align: center; }
-
-.syl-outline { margin-top: 8px; }
-.syl-outline > .syl-node { border-top: 0; }
-.syl-node { padding: 10px 0; }
-.syl .syl-node button.syl-row-title { display: block; width: 100%; min-height: 0; padding: 2px 0 4px; background: none; text-align: left; font-weight: 400; }
-.syl-branch { padding-left: 14px; border-left: 1px solid var(--syl-line); }
-.syl-branch .syl-branch .syl-branch .syl-branch { padding-left: 8px; }
-.syl-branch > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--text-muted); font-size: 14px; cursor: pointer; list-style: none; }
-.syl-branch > summary::-webkit-details-marker { display: none; }
-.syl-branch > summary::before { content: '›'; width: 8px; color: var(--syl-red); font-size: 18px; line-height: 1; transition: transform .12s; }
-.syl-branch[open] > summary::before { transform: rotate(90deg); }
-
-/* ---------- Editor ---------- */
-.syl-editor-field { margin-bottom: 26px; }
-.syl-editor-field ~ .syl-editor-field, .syl-text + .syl-editor-field { margin-top: 26px; }
-.syl-suggest:not(:empty) { padding-top: 8px; }
-.syl-suggest .syl-row { padding: 9px 0; }
-.syl-preview { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--text-normal); }
-@container (min-width: 960px) {
-  .syl-page-edit { padding-inline: max(24px, calc((100cqw - 1080px) / 2)); }
-  .syl-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-  .syl-preview { position: sticky; top: 0; margin-top: 0; }
-}
-
-/* ---------- Dialogs ---------- */
-.modal.syl-dialog { width: 680px; max-width: 92vw; }
-.syl-dialog .modal-title { padding-inline: 0 44px; font-size: 21px; font-weight: 600; line-height: 1.3; text-align: left; white-space: normal; overflow: visible; }
-.is-phone .modal-container:has(.syl-dialog) { align-items: flex-end; }
-.is-phone .modal.syl-dialog { width: 100%; max-width: 100%; height: auto; max-height: calc(100% - 56px - var(--safe-area-inset-top, 0px)); margin: 0; border-radius: 18px 18px 0 0; }
-.syl-dialog .modal-content { container-type: inline-size; padding-bottom: 8px; }
-.is-phone .syl-dialog .modal-header { justify-content: flex-start; padding-inline: 16px; }
-.is-phone .syl-dialog .modal-title { margin-inline: 0; }
-.is-phone .syl-dialog .modal-content { overflow-y: auto; padding-bottom: calc(16px + var(--safe-area-inset-bottom, 0px)); }
-.syl-dialog .modal-content > .syl-field { margin-top: 18px; }
-.syl-dialog .syl-field .syl-label { display: block; }
-.syl-dialog .syl-section { margin-top: 22px; }
+/* ---------- Two versions ---------- */
 .syl-compare { display: grid; gap: 14px 32px; margin-top: 16px; }
 @container (min-width: 440px) { .syl-compare { grid-template-columns: 1fr 1fr; } .syl-compare > div + div { padding-left: 32px; margin-left: -32px; border-left: 1px solid var(--syl-line); } }
 @container (max-width: 439px) { .syl-compare > div + div { padding-top: 14px; border-top: 1px solid var(--syl-line); } }
@@ -203,7 +193,6 @@
 .syl-notice button { flex: none; min-height: 44px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .is-phone .modal.syl-dialog { animation: syl-up .2s ease-out; }
-  @keyframes syl-up { from { transform: translateY(40px); opacity: 0; } }
+  .syl-panel:not(.is-dragged) { transition: height .2s ease-out; }
 }
 @media (prefers-reduced-motion: reduce) { .syl *, .syl *::before { transition: none; animation: none; } }

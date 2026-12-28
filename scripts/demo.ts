@@ -53,7 +53,7 @@ premise('TEST conclusion', { id: 'p-test07', statement: 'TEST: Whoever knows the
 syllogism('TEST outdated reference', 's-test03', [major('TEST changed premise', 1), minor('TEST meaning one')], 'TEST circle helper', 'Test note: uses version 1 of a premise that is now at version 2.', test);
 syllogism('TEST one term with two meanings', 's-test04', [major('TEST meaning one'), minor('TEST meaning two')], 'TEST conclusion', 'Test note: “faith” is defined in two ways.', test, 'unchecked');
 
-put(join(root, 'Start here.md'), 'This vault is for trying out Syllogism Builder. Open it with the triangle in the ribbon. Notes that begin with TEST are there to fill the list of loose ends.\n\nA card inside an ordinary note:\n\n```syllogism\ns-3m8q1z\n```\n');
+put(join(root, 'Start here.md'), 'This vault is for trying out Syllogism Builder. Open it with the triangle in the ribbon. Notes that begin with TEST are there to fill the list “To do”.\n\nA card inside an ordinary note:\n\n```syllogism\ns-3m8q1z\n```\n');
 const plugin = join(root, '.obsidian', 'plugins', 'syllogism-builder');
 put(join(root, '.obsidian', 'community-plugins.json'), '["syllogism-builder"]\n');
 if (existsSync('main.js')) { mkdirSync(plugin, { recursive: true }); for (const f of ['main.js', 'manifest.json', 'styles.css']) copyFileSync(f, join(plugin, f)); }

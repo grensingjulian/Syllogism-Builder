@@ -3,7 +3,7 @@ import type { SyllogismNode } from './core/graph.ts';
 import { setLanguage, t } from './i18n.ts';
 import { SettingsTab } from './settings.ts';
 import { syllogismCard } from './ui/card.ts';
-import { SyllogismView, VIEW, type Place } from './ui/view.ts';
+import { placeOf, SyllogismView, VIEW, type Place } from './ui/view.ts';
 import { DEFAULTS, Store, type Settings } from './vault/store.ts';
 import { Tracker } from './vault/tracker.ts';
 
@@ -21,7 +21,7 @@ export default class SyllogismBuilder extends Plugin {
     this.registerView(VIEW, (leaf) => new SyllogismView(leaf, this));
     this.addRibbonIcon('triangle', 'Syllogism Builder', () => this.run(this.open()));
     this.addCommand({ id: 'open', name: t('Open'), callback: () => this.run(this.open()) });
-    this.addCommand({ id: 'new-syllogism', name: t('New syllogism'), callback: () => this.run(this.open({ page: 'edit', id: '' })) });
+    this.addCommand({ id: 'new-syllogism', name: t('New argument'), callback: () => this.run(this.open({ screen: 'argument', root: '', at: '', show: { kind: 'prove' } })) });
     this.addCommand({ id: 'insert-card', name: t('Insert syllogism card'), editorCallback: (editor) => new PickSyllogism(this, editor).open() });
     this.registerMarkdownCodeBlockProcessor('syllogism', (source, el, ctx) => { ctx.addChild(new CardBlock(el, source.trim(), ctx.sourcePath, this)); });
     this.addSettingTab(new SettingsTab(this.app, this));
@@ -56,7 +56,7 @@ export default class SyllogismBuilder extends Plugin {
   async openNote(path: string, from?: WorkspaceLeaf): Promise<void> {
     const { workspace } = this.app, file = this.store.file(path);
     const there = workspace.getLeavesOfType('markdown').find((l) => l.getViewState().state?.['file'] === path);
-    // On the phone the note takes the place of the cards, so that „back“ leads to them again.
+    // On the phone the note takes the place of the map, so that „back“ leads to them again.
     if (this.isPhone && from) await from.openFile(file);
     else if (there) await workspace.revealLeaf(there);
     else await workspace.getLeaf('tab').openFile(file);
@@ -76,7 +76,7 @@ class CardBlock extends MarkdownRenderChild {
     el.addClass('syl', 'syl-block');
     if (!store.ready) return;
     const g = store.index.graph, found = this.id === 'this' ? g.syllogisms.get(this.path) : g.byId.get(this.id)?.find((n): n is SyllogismNode => n.note.kind === 'syllogism');
-    if (found) syllogismCard(el, found, { graph: g, open: (place) => this.plugin.run(this.plugin.open(place)), link: true });
+    if (found) syllogismCard(el, found, (n) => this.plugin.run(this.plugin.open(placeOf(g, n))));
     else el.createDiv({ cls: 'syl-quiet', text: this.id === 'this' ? t('This note is not a syllogism in the folder “{0}”.', store.base) : t('No syllogism with the ID “{0}”.', this.id) });
   }
 }

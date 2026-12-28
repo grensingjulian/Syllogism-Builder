@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { circles, overrated, support } from '../src/core/graph.ts';
-import { choose, neighbours, reviewBelow, tree, walk } from '../src/core/chain.ts';
+import { thesisOf, tree, within } from '../src/core/chain.ts';
 import { exportProof } from '../src/core/export.ts';
 import { check } from '../src/core/checks.ts';
 import { similar } from '../src/core/search.ts';
@@ -17,11 +17,9 @@ test('a circle is found and nothing hangs on it', () => {
   const g = v.index.graph, found = circles(g);
   assert.deepEqual(found.map((c) => c.premises.map((p) => p.name)), [['A', 'B', 'C'], ['E']]);
   assert.deepEqual(found[0]!.proofs.map((p) => p.name), ['1', '2', '3']);
-  const steps = walk(g, 'P/A.md', []);
-  assert.deepEqual(steps.map((s) => s.syllogism.name), ['1', '2', '3', '4']);
-  assert.equal(steps.at(-1)!.next, null);
   assert.ok(tree(g, 'P/A.md'));
-  assert.equal(reviewBelow(g, 'P/A.md').length, 0);
+  assert.equal(within(g, 'P/A.md').size, 9);
+  assert.ok(g.premises.has(thesisOf(g, 'P/A.md')));
   assert.match(exportProof(g, 'P/A.md'), /Circle: leads back to 1/);
   assert.equal(check(v.index, () => true, quiet).filter((f) => f.kind === 'circle').length, 2);
 });
@@ -56,17 +54,14 @@ test('a rating above its support is only reported for a necessary inference', ()
     assert.equal(!!overrated(v.index.graph, v.index.graph.premises.get(t)!), expected);
   }
 });
-test('the strip: default path, other premise, other proof', () => {
+test('the thesis of a statement, and everything a proof consists of', () => {
   const v = vault();
-  for (const x of 'TABCDE') v.premise(x);
-  v.syllogism('1', ['A', 'B'], 'T'); v.syllogism('1b', ['E', 'E'], 'T'); v.syllogism('2', ['C', 'D'], 'A'); v.syllogism('3', ['E', 'D'], 'B'); v.syllogism('4', ['D', 'D'], 'C');
-  const g = v.index.graph, names = (c: Parameters<typeof walk>[2]) => walk(g, 'P/T.md', c).map((s) => s.syllogism.name).join(' ');
-  assert.equal(names([]), '1 2 4');
-  const other = choose([], 0, { proof: 0, next: 'P/B.md' });
-  assert.equal(names(other), '1 3');
-  assert.equal(names(choose(other, 0, { proof: 1 })), '1b');
-  assert.equal(names([{ proof: 99, next: 'gone' }]), '1b');
-  assert.deepEqual(neighbours(g, 'P/A.md').map((s) => s.name), ['2', '1']);
+  for (const x of ['T', 'A', 'B', 'C', 'D', 'X']) v.premise(x);
+  v.syllogism('1', ['A', 'B'], 'T'); v.syllogism('2', ['C', 'D'], 'B'); v.syllogism('3', ['D', 'A'], 'X');
+  const g = v.index.graph;
+  assert.equal(thesisOf(g, 'P/C.md'), 'P/T.md');
+  assert.equal(thesisOf(g, 'P/T.md'), 'P/T.md');
+  assert.deepEqual([...within(g, 'P/T.md')].map((p) => p.replace(/^.*\/|\.md$/g, '')).sort(), ['1', '2', 'A', 'B', 'C', 'D', 'T']);
 });
 test('shared branches do not multiply', () => {
   const v = vault();
@@ -86,7 +81,8 @@ test('a very long chain does not overflow', () => {
   v.syllogism('back', ['n0', 'n1'], `n${n}`);
   const g = v.index.graph;
   assert.equal(circles(g).length > 0, true);
-  assert.equal(walk(g, 'P/n0.md', []).length, n + 1);
+  assert.equal(within(g, 'P/n0.md').size > n, true);
+  assert.ok(thesisOf(g, `P/n${n}.md`));
   assert.match(exportProof(g, 'P/n0.md'), new RegExp(`## ${n + 1}\\.`));
 });
 test('export: thesis first, each syllogism once, objections with replies', () => {

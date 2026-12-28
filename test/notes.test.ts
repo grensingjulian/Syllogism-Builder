@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseNote, withoutLinks } from '../src/core/parse.ts';
-import { newPremise, newSyllogism, replacePremises, replaceSection, updateLinks } from '../src/core/write.ts';
+import { newPremise, newSyllogism, replacePremises, replaceSection, updateLinks, writeContradicts, writeObjection } from '../src/core/write.ts';
 import { fileName, freeName, nameSet, newId } from '../src/core/names.ts';
 import { PREMISE, SYLLOGISM } from './helpers.ts';
 import type { Premise, Syllogism } from '../src/core/types.ts';
@@ -103,4 +103,38 @@ test('file names', () => {
   assert.ok([...fileName('𝔊'.repeat(200), 'x')].length <= 80);
   assert.equal(freeName('Grace', nameSet(['grace', 'Grace 2'])), 'Grace 3');
   assert.match(newId('premise', new Set()), /^p-[0-9a-z]{6}$/);
+});
+
+test('writing an objection changes only its own fields', () => {
+  const o = parseNote(PREMISE)!.objections;
+  const next = { ...o[0]!, status: 'answered' as const, reply: 'Rom 4 speaks of works in general.\n# not a heading' };
+  const out = writeObjection(PREMISE, 0, next), again = parseNote(out)!;
+  assert.equal(again.objections.length, o.length);
+  assert.equal(again.objections[0]!.status, 'answered');
+  assert.match(again.objections[0]!.reply, /general\.\n\\# not a heading/);
+  assert.equal(writeObjection(PREMISE, 0, o[0]!), PREMISE);
+  const lines = (s: string) => s.split('\n'), before = lines(PREMISE), after = lines(out);
+  assert.deepEqual(before.filter((l) => !after.includes(l)), ['- Status: open', '- Reply:'].filter((l) => before.includes(l)));
+  // A foreign line inside, a missing field, another line ending
+  const odd = PREMISE.replace('- Status: open\n', '- Seen: 2024\n').replace(/\n/g, '\r\n'), changed = writeObjection(odd, 0, { ...parseNote(odd)!.objections[0]!, status: 'conceded' });
+  assert.equal(parseNote(changed)!.objections[0]!.status, 'conceded');
+  assert.ok(changed.includes('- Seen: 2024\r\n') && !/[^\r]\n/.test(changed));
+});
+test('a new objection goes behind the others, also into a note that has none', () => {
+  const fresh = { title: 'New one', type: 'distinguishes' as const, status: 'open' as const, source: '', objection: 'Only in one sense.', reply: '' };
+  const out = writeObjection(PREMISE, -1, fresh), all = parseNote(out)!.objections;
+  assert.deepEqual(all.at(-1), fresh);
+  assert.equal(all.length, parseNote(PREMISE)!.objections.length + 1);
+  const bare = '---\ntype: premise\nid: p-1\n---\n\n## Statement\nA.\n\n## Notes\nMine.\n';
+  const with1 = writeObjection(bare, -1, fresh);
+  assert.deepEqual(parseNote(with1)!.objections, [fresh]);
+  assert.equal(parseNote(with1)!.notes, 'Mine.');
+});
+test('contradictions are added and removed, remarks stay', () => {
+  const same = (a: string, b: string) => a === b;
+  const two = writeContradicts(PREMISE, ['Works of the law are only boundary markers', 'Other'], same), p = parseNote(two)!;
+  assert.deepEqual(p.kind === 'premise' && p.contradicts.map((l) => l.target), ['Works of the law are only boundary markers', 'Other']);
+  assert.equal(writeContradicts(PREMISE, ['Works of the law are only boundary markers'], same), PREMISE);
+  const remark = PREMISE.replace('## Contradicts\n', '## Contradicts\nSee also my paper.\n'), none = writeContradicts(remark, [], same), q = parseNote(none)!;
+  assert.ok(none.includes('See also my paper.') && q.kind === 'premise' && !q.contradicts.length);
 });

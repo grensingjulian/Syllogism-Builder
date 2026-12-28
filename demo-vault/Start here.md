@@ -1,4 +1,4 @@
-This vault is for trying out Syllogism Builder. Open it with the triangle in the ribbon. Notes that begin with TEST are there to fill the list of loose ends.
+This vault is for trying out Syllogism Builder. Open it with the triangle in the ribbon. Notes that begin with TEST are there to fill the list “To do”.
 
 A card inside an ordinary note:
 

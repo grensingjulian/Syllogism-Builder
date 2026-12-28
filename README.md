@@ -4,8 +4,10 @@ An Obsidian plugin for building arguments from premises and following them down 
 
 - **Premise:** one statement with its certainty, kind of proof, sources and objections.
 - **Syllogism:** two or more premises and the conclusion that follows. The conclusion is itself a premise and can carry the next argument.
-- **Chain:** what proves a statement, what proves that, and so on. As a diagram, as cards side by side or as an outline.
-- **Loose ends:** everything that still needs a source, a rating, a reply or another look.
+- **Argument:** what proves a statement, what proves that, and so on.
+- **To do:** everything that still needs a source, a rating, a reply or another look.
+
+There are two screens. The **list** has your arguments, all statements and what is left to do. An **argument** always shows two things at once: a map, and a panel about the part of the map you tapped. On the computer the panel stands on the right, on the phone below, where you can pull it up and down. Tapping never leads away from the map, and everything can be read and changed in the panel.
 
 The plugin does not judge whether an argument is valid. That is for you to decide and to note down.
 
@@ -70,11 +72,11 @@ You can write these notes by hand. Sections may be missing, in another order, or
 
 ## Versions
 
-A new wording or definition raises the version of a premise, other premises or another conclusion raise that of a syllogism. This happens once, when you leave the note. Every version is kept in `History` and never overwritten. Syllogisms that used an older version are marked “needs review”. Changes that arrive through sync are not given a number. They are listed under loose ends, and you decide.
+A new wording or definition raises the version of a premise, other premises or another conclusion raise that of a syllogism. This happens once, when you leave the note. Every version is kept in `History` and never overwritten. Syllogisms that used an older version are marked “needs review”. Changes that arrive through sync are not given a number. They are listed under “To do”, and you decide.
 
 ## Privacy
 
-No network access, no telemetry. Only an unfinished draft and open edits are kept on the device, outside your notes.
+No network access, no telemetry. Only an unfinished new argument and open edits are kept on the device, outside your notes.
 
 ## Development
 
@@ -83,4 +85,4 @@ No network access, no telemetry. Only an unfinished draft and open edits are kep
 - `npm test` runs the tests of `src/core`.
 - `OBSIDIAN=/path/to/obsidian node e2e/run.mjs` tests in the real app with a throwaway copy of the demo vault. Needs Playwright, and Xvfb without a screen. `e2e/speed.mjs` measures with 2,000 notes, `e2e/shots.mjs` takes pictures.
 
-To publish a version, raise the number with `npm version 0.2.0 --no-git-tag-version` and enter the same number in `manifest.json` and `versions.json`. Once that is on `main`, GitHub builds, tests and publishes it. Without a new number, nothing is published.
+To publish a version, raise the number with `npm version 0.3.0 --no-git-tag-version` and enter the same number in `manifest.json` and `versions.json`. Once that is on `main`, GitHub builds, tests and publishes it. Without a new number, nothing is published.

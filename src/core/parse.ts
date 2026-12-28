@@ -94,25 +94,26 @@ const readTerms = (items: string[]): Term[] => items.flatMap((x) => {
   return name ? [{ name, definition: x.slice(at + 1).replace(/^[*_]+/, '').trim() }] : [];
 });
 
+export const OBJECTION_FIELD = /^\s*[-*+]\s+[*_]*(type|status|source|objection|reply)[*_]*\s*:[*_]*\s*(.*)$/i;
 function readObjection(title: string, lines: Line[]): Objection {
   const f: Record<string, string[]> = {};
   let key = 'objection';
   for (const { text } of lines) {
-    const m = /^\s*[-*+]\s+[*_]*(type|status|source|objection|reply)[*_]*\s*:[*_]*\s*(.*)$/i.exec(text);
+    const m = OBJECTION_FIELD.exec(text);
     if (m) { key = m[1]!.toLowerCase(); (f[key] ??= []).push(m[2]!); } else (f[key] ??= []).push(text.trim());
   }
   const get = (k: string) => (f[k] ?? []).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return { title, type: pick(['denies', 'distinguishes'], get('type')) ?? 'denies', status: pick(['open', 'answered', 'conceded'], get('status')) ?? 'open', source: get('source'), objection: get('objection'), reply: get('reply') };
 }
-function readObjections(lines: Line[], s: Section | undefined): Objection[] {
-  if (!s) return [];
+/** Which lines belong to which objection. heading null: written straight below „Objections“ without a title */
+export function objectionLines(lines: Line[], s: Section): { heading: { line: number; level: number; title: string } | null; from: number; to: number }[] {
   const [from, to] = s.lines, inside = headings(lines, 0).filter((h) => h.line >= from && h.line < to);
-  const starts = inside.filter((h) => h.level <= inside[0]!.level || startsObjection(lines, h.line));
-  const out = starts.map((h, i) => readObjection(h.title, lines.slice(h.line + 1, starts[i + 1]?.line ?? to)));
-  const before = lines.slice(from, starts[0]?.line ?? to);
-  if (before.some((l) => /^\s*[-*+]\s+[*_]*(objection|type|status)[*_]*\s*:/i.test(l.text))) out.unshift(readObjection('', before));
+  const starts = inside.filter((h) => h.level <= inside[0]!.level || startsObjection(lines, h.line)), first = starts[0]?.line ?? to;
+  const out = starts.map((h, i) => ({ heading: h as { line: number; level: number; title: string } | null, from: h.line + 1, to: starts[i + 1]?.line ?? to }));
+  if (lines.slice(from, first).some((l) => /^\s*[-*+]\s+[*_]*(objection|type|status)[*_]*\s*:/i.test(l.text))) out.unshift({ heading: null, from, to: first });
   return out;
 }
+const readObjections = (lines: Line[], s: Section | undefined): Objection[] => (s ? objectionLines(lines, s).map((o) => readObjection(o.heading?.title ?? '', lines.slice(o.from, o.to))) : []);
 
 /** Reads a note. Returns null for anything that is neither a premise nor a syllogism. */
 export function parseNote(src: string): Note | null {
