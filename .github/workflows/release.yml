@@ -1,0 +1,28 @@
+name: Release
+# Builds and tests every state of main. A new version number in manifest.json becomes a release, which BRAT installs.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Create a release if the version is new
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if gh release view "$version" >/dev/null 2>&1; then echo "Version $version already exists."; exit 0; fi
+          gh release create "$version" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "$version" --generate-notes

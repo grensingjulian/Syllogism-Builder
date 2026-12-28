@@ -23,7 +23,13 @@ Then open the folder `demo-vault` in Obsidian and allow community plugins. `npm 
 
 ## Installing
 
-Copy `main.js`, `manifest.json` and `styles.css` to `YourVault/.obsidian/plugins/syllogism-builder/` and switch the plugin on. Needs Obsidian 1.8.7 or newer.
+Needs Obsidian 1.8.7 or newer. On the phone and on the computer:
+
+1. Under Settings → Community plugins, install and switch on **BRAT**.
+2. In BRAT, choose “Add beta plugin” and enter `grensingjulian/Syllogism-Builder`.
+3. Switch on “Syllogism Builder” under Community plugins.
+
+BRAT also brings the updates. Without BRAT: copy `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/grensingjulian/Syllogism-Builder/releases/latest) to `YourVault/.obsidian/plugins/syllogism-builder/`.
 
 ## The notes
 
@@ -76,3 +82,5 @@ No network access, no telemetry. Only an unfinished draft and open edits are kep
 
 - `npm test` runs the tests of `src/core`.
 - `OBSIDIAN=/path/to/obsidian node e2e/run.mjs` tests in the real app with a throwaway copy of the demo vault. Needs Playwright, and Xvfb without a screen. `e2e/speed.mjs` measures with 2,000 notes, `e2e/shots.mjs` takes pictures.
+
+To publish a version, raise the number with `npm version 0.2.0 --no-git-tag-version` and enter the same number in `manifest.json` and `versions.json`. Once that is on `main`, GitHub builds, tests and publishes it. Without a new number, nothing is published.
